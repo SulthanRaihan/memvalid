@@ -51,6 +51,9 @@ class MockChat:
 def get_chat(backend):
     if backend == "mock":
         return MockChat()
+    if backend == "local":
+        from .llm import LocalChat
+        return LocalChat()
     from .llm import Chat
     return Chat.generator_from_env()
 
@@ -121,15 +124,16 @@ def main(argv=None):
     ap.add_argument("--split", default="dev")
     ap.add_argument("--conds", nargs="+", default=["B1", "B2", "B3", "B5", "B6", "C"])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
-    ap.add_argument("--backend", choices=["mock", "env"], default="mock")
+    ap.add_argument("--backend", choices=["mock", "local", "env"], default="mock")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--limit", type=int, default=0, help="only the first N questions (smoke tests)")
     a = ap.parse_args(argv)
 
     is_test = a.dataset == "probe" or a.split in TEST_SPLITS
-    if is_test and not FREEZE.exists() and a.backend != "mock":
+    if is_test and a.backend in ("mock", "local"):
+        sys.exit("Mock/local smoke runs are DEV-only.")
+    if is_test and not FREEZE.exists():
         sys.exit("Refusing to run on a TEST split before the freeze (data/processed/FREEZE missing).")
-    if is_test and a.backend == "mock":
-        sys.exit("Mock dry runs are DEV-only.")
     for c in a.conds:
         assert c in CONDITIONS, c
     if "D" in a.conds and a.split != "dev":
@@ -139,6 +143,8 @@ def main(argv=None):
 
     chat = get_chat(a.backend)
     items = load_items(a.dataset, a.split)
+    if a.limit:
+        items = items[: a.limit]
     gold = load_gold() if "D" in a.conds else None
     name = f"{a.dataset}_{a.split}_{a.backend}{('_' + a.tag) if a.tag else ''}"
     out_dir = ROOT / "data/runs" / name
@@ -170,6 +176,7 @@ def main(argv=None):
                         "question_id": rec["question_id"], "condition": cond, "seed": seed, "effective_seed": ev["shuffle_seed"],
                         "question": rec["question"], "gold_answer": rec["answer"],
                         "intent": lab["intent"] if lab else None,
+                        "label_errors": lab["trace"]["errors"] if lab else [],
                         "evidence_mids": [m["mid"] for m in ev["evidence"]], "n_evidence": len(ev["evidence"]),
                         "selection_log": ev.get("selection_log"), "answer": r["text"],
                         "gen_prompt_tokens": r["prompt_tokens"], "gen_completion_tokens": r["completion_tokens"],

@@ -54,6 +54,12 @@ def test_parse_rt_fallback():
     assert labs[0]["R"] == "required" and labs[1]["R"] == "supportive" and errs == ["rt_missing:1"]
 
 
+def test_parse_rt_bare_array_and_fence():
+    txt = '```json\n[{"id": 0, "R": "required", "T": "current-fit"}, {"id": 1, "R": "out-of-period", "T": "x"}]\n```'
+    labs, errs = parse_rt(txt, 2)
+    assert labs[0] == {"R": "required", "T": "current-fit"} and errs == ["rt_missing:1"]  # invalid values rejected, logged
+
+
 def test_router_on_dev_record():
     root = Path(__file__).resolve().parents[1]
     split = json.loads((root / "data/processed/ku_split.json").read_text())

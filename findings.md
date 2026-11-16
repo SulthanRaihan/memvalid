@@ -18,6 +18,10 @@ _None yet._
 - Some tasks are for humans only: gold R/T labels, second-annotator checks, historical-probe gold answers, and the 30% audit of the judge. The agent may only produce drafts that are clearly marked as unverified. Drafts never feed oracle D or the judge.
 - CPU embedding of all 72 haystacks takes about 15 minutes. Cache the top-20 (`data/processed/ku_top20.json`) and never re-embed per condition.
 - Shuffled-order runs (design-v2 d2) only change *presentation order*, and only for retrieval-ordered conditions (B1, B3, B5, C-pad). Conditions whose order is defined by the design (B2, B6, C, D, C-noIntent, NR) give identical seeded runs at temperature 0. Report this asymmetry; across-seed variance is only defined for the shuffled conditions.
+- **Smoke test (Qwen3-0.6B, CPU, 2 dev questions; debugging only, not results):**
+  - The labeler returned a bare JSON array in a ```json fence instead of `{"labels": [...]}`. The old parser silently sent all 20 candidates to the fallback, which turned C into "top-5 by retrieval" without any visible sign. Fixed: the parser now accepts arrays and fences, and each answer's trace stores `label_errors`. **Always report the label parse-error rate per condition.**
+  - Prompt sizes are much smaller than estimated: B5 with 20 memories ≈ 1.9–2.1k tokens, and the R/T labelling call ≈ 1.8–2.0k in plus ~420 out. A 16k context is ample, and the API/judge cost will be low.
+  - The tiny model labels almost everything required/current-fit, so it is useless as a labeler, as expected. In one dev question every condition answered with the old value, which is exactly the stale-evidence leakage the thesis targets.
 - Labels are computed once per question on retrieval order and reused by every condition and seed, so B5/B6/C/C-pad/NR always see identical labels.
 - B1 (top-5) carries a retrieval handicap (17/72 lose evidence), so C vs B1 is not a pure selection comparison.
 - Prompts and rules may only be tuned on DEV. Do not look at TEST outputs before the freeze.

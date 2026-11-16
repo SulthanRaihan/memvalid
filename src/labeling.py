@@ -9,11 +9,15 @@ FALLBACK = {"R": "supportive", "T": "time-irrelevant"}  # keeps a memory under e
 
 
 def _json(text):
+    """First JSON value in the text (object or array), tolerant of <think> blocks and ``` fences.
+    A bare array is wrapped as {"labels": [...]} (small models often drop the wrapper)."""
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
-    m = re.search(r"\{.*\}", text, flags=re.S)
-    if not m:
+    text = re.sub(r"```(?:json)?", "", text)
+    starts = [i for i in (text.find("{"), text.find("[")) if i >= 0]
+    if not starts:
         raise ValueError("no JSON")
-    return json.loads(m.group(0))
+    val, _ = json.JSONDecoder().raw_decode(text[min(starts):])
+    return {"labels": val} if isinstance(val, list) else val
 
 
 def parse_intent(text):
