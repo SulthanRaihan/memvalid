@@ -1,0 +1,9 @@
+data/raw/
+*.safetensors
+*.bin
+*.gguf
+.env
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/

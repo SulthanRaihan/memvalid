@@ -1,0 +1,103 @@
+# Research State — MemVALID (thesis, Nanjing Xiaozhuang University)
+project:
+  title: "MemVALID: Validity-Aware Labeling for Intent-Driven Memory Selection in Conversational Agents"
+  question: >-
+    When the same validity labels (relevance R, temporal role T) are already shown to the generator,
+    does REMOVING invalid memories (rule-based, intent-driven selection) improve answers beyond the
+    labels alone (C vs B5) or beyond re-ranking (C vs B6)?
+  status: active
+  started: "2026-11-16"
+  domain: "LLM long-term conversational memory / temporal validity / RAG evidence selection"
+  proposal: "../Revised/Thesis Proposal.pdf (not in repo)"
+  schedule: "Nov 2026 - May 2027, ~8 h/week; all experiments finish end of Mar 2027"
+
+constraints:
+  training_free: true                 # no LLM is fine-tuned
+  retriever: "BAAI/bge-small-en-v1.5 (one user turn per unit, query prefix, 512 tok)"
+  generator_and_labeler: "Qwen3-8B, non-thinking, temperature 0 (final choice fixed after dev pilot)"
+  judge: "DeepSeek-V4-Pro with LongMemEval judge prompt; ~30% hand-checked"
+  sensitivity_generator: "DeepSeek-V4.1-Flash on B5/B6/C, LongMemEval test, all answers hand-checked"
+  compute: "Local: GTX 1650 4GB (retrieval/CPU only). Generation: Colab GPU + vLLM, or API."
+  api_budget_usd: 50
+  runs_per_condition: 3
+  stats: "paired differences, bootstrap 95% CI; null result acceptable"
+  human_only_tasks:                   # agent must NOT fabricate these
+    - "Gold R/T annotation of dev candidates (~300)"
+    - "Second-annotator agreement sample"
+    - "Historical-probe gold answers check (second annotator)"
+    - "~30% manual check of LLM-judge verdicts"
+  freeze_rule: "Prompts/rules tuned on DEV only. TEST sets untouched until freeze (Mar 2027)."
+
+datasets:
+  longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 40}, status: not_downloaded}
+  historical_probe: {role: "past state", n: 40, source: "derived from LongMemEval-KU test records", status: not_started}
+  personamem_subset: {role: "evolution / transfer", n: 80, conditions: [B1, B3, B5, B6, C], status: not_started}
+
+conditions:
+  B1: "Semantic top-5"
+  B2: "Semantic top-5 after recency re-ranking"
+  B3: "All 20 with dates + temporal instruction"
+  B4: "Full context, no retrieval (YaRN 128k)"
+  B5: "All 20 with predicted R/T labels, no selection"
+  B6: "All 20 labeled, valid first (Alg.1 line 3), nothing removed"
+  C:  "MemVALID: <=5 memories kept by rules (Alg.1)"
+  D:  "Oracle: as C with gold labels (dev only)"
+
+literature:
+  key_papers_file: "literature/survey.md"
+  open_problems:
+    - "No controlled comparison of identical validity labels with vs without removal on knowledge-update questions"
+  evidence_gaps:
+    - "Historical-intent questions where newest-wins heuristics fail"
+
+hypotheses:
+  - id: H1
+    statement: "On current-state questions, C has lower stale-memory rate than B5 and B6, with equal or higher correctness."
+    status: pending
+    priority: high
+    parent: null
+  - id: H2
+    statement: "On historical questions, C is not worse than B5 (older memories kept when intent requires)."
+    status: pending
+    priority: high
+    parent: null
+  - id: H3
+    statement: "C uses fewer generator input tokens than B3/B5/B6, but labeling calls add latency."
+    status: pending
+    priority: medium
+    parent: null
+
+experiments:
+  proxy_metric: "DEV: stale-memory rate and judge correctness of C vs B5 (paired)."
+  baseline_value: null
+  best_value: null
+  total_runs: 0
+  trajectory: []
+
+milestones:
+  - {id: M0, name: "Workspace + git init", status: done}
+  - {id: M1, name: "Download LongMemEval, extract KU (78/72), reproduce retrieval audit (top-20 recall 72/72)", status: pending}
+  - {id: M2, name: "Freeze history-disjoint dev/test split (~15/~40)", status: pending}
+  - {id: M3, name: "Pipeline skeleton: loader, bge index, logging, condition router B1-B6/C/D", status: pending}
+  - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: pending}
+  - {id: M5, name: "Historical-probe DRAFT questions for human verification", status: pending}
+  - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: pending}
+  - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: pending}
+  - {id: M8, name: "Dev pilot B1-B6, C, D", status: pending}
+  - {id: M9, name: "PersonaMem subset selection + audit", status: pending}
+
+outer_loop:
+  cycle: 0
+  last_direction: null
+  last_reflection: ""
+
+blocked_on_human: []
+
+workspace:
+  findings: "findings.md"
+  log: "research-log.md"
+  literature_dir: "literature/"
+  experiments_dir: "experiments/"
+  annotations_dir: "annotations/"
+  to_human_dir: "to_human/"
+  paper_dir: "paper/"
