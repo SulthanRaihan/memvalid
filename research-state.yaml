@@ -42,6 +42,10 @@ conditions:
   B6: "All 20 labeled, valid first (Alg.1 line 3), nothing removed"
   C:  "MemVALID: <=5 memories kept by rules (Alg.1)"
   D:  "Oracle: as C with gold labels (dev only)"
+  C-pad: "design-v2: C selection + predicted-irrelevant candidates, retrieval order (length/order control)"
+  C-noIntent: "design-v2: labels+selection with intent forced current (historical probe only)"
+  NR: "design-v2: newest R=required memory only (simple heuristic baseline)"
+  B4_note: "design-v2 (f): moved to cut list; API only if budget remains"
 
 literature:
   key_papers_file: "literature/survey.md"
@@ -79,8 +83,11 @@ milestones:
   - {id: M1, name: "Download LongMemEval, extract KU (78/72), reproduce retrieval audit (top-20 recall 72/72)", status: done, result: "exact match 72/70/55, any@5 70"}
   - {id: M2, name: "Freeze history-disjoint dev/test split (~15/~40)", status: done, result: "dev15/test40/reserve13, 4 excluded; rule needs author confirmation"}
   - {id: M3, name: "Pipeline skeleton: loader, bge index, logging, condition router B1-B6/C/D", status: done, result: "src/selector.py, conditions.py, prompts.py (v0), llm.py, labeling.py; 8 unit tests pass. Run-loop + judge harness still to write (needs model endpoint to test)."}
-  - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: pending}
-  - {id: M5, name: "Historical-probe DRAFT questions for human verification", status: pending}
+  - {id: M3b, name: "Design-v2 (approved 2026-11-17): C-pad, C-noIntent, NR, shuffled-order runs; test_v2=53", status: done}
+  - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: done, result: "guideline DRAFT v0.1 + 300-row sheet; awaiting human"}
+  - {id: M5, name: "Historical-probe + old-value sheets for human", status: done, result: "probe sheet 53 rows (51 feasible), old-value sheet 68 rows; agent does not write gold"}
+  - {id: M5b, name: "Run-loop src/run.py (conditions x seeds, label cache, per-answer trace logs)", status: pending}
+  - {id: M5c, name: "Stats src/stats.py (paired bootstrap CI, McNemar exact)", status: pending}
   - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: pending}
   - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: pending}
   - {id: M8, name: "Dev pilot B1-B6, C, D", status: pending}
@@ -97,13 +104,10 @@ blocked_on_human:
   - "Confirm B6 definition: proposal Table 2 says 'valid ones first' and '<=5', Alg.1 note says 'rule 3 on all 20, nothing removed'. Implemented: valid (rules 1-2) first in rule-3 order, then the rest; 20 shown."
   - "Confirm B2 recency formula: implemented newest session first among top-20, ties by retrieval rank, keep 5."
   - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
-  - "DECIDE design changes from proposal review (2026-11-16), user asked to pause before continuing:"
-  - "  (a) MUST: annotate OLD value per KU dev+test question (needed for stale-memory rate) - human task"
-  - "  (b) add condition C-pad (C selection padded with irrelevant to 20, B5 order) - length/order control"
-  - "  (c) add ablation C-noIntent (intent forced=current) on historical probe"
-  - "  (d) use reserve 13 in test (n=53); McNemar on discordant pairs; stale-rate as primary"
-  - "  (e) baseline 'newest required' (R labels only, keep latest required)"
-  - "  (f) B4 via API or move to cut list (128k KV cache on Colab)"
+  - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"
+  - "FILL annotations/old_value_sheet.csv (68 rows: old_value_gold) - needed for stale-memory rate"
+  - "WRITE historical probe in annotations/historical_probe_sheet.csv (51/53 feasible; question + gold + anchor), then 2nd-annotator check"
+  - "FILL annotations/dev_candidates_for_annotation.csv (300 rows R_gold/T_gold) after finalising RT_guideline"
   - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"
 
 workspace:

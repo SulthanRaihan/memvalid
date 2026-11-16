@@ -2,7 +2,7 @@
 only the evidence that reaches the generator differs."""
 from .selector import parse_date, rerank_only, select
 
-CONDITIONS = ("B1", "B2", "B3", "B4", "B5", "B6", "C", "D")
+CONDITIONS = ("B1", "B2", "B3", "B4", "B5", "B6", "C", "D", "C-pad", "C-noIntent", "NR")  # last 3: design-v2
 
 
 def candidates(record, top20_mids):
@@ -16,9 +16,14 @@ def attach_labels(cands, labels):
     return [dict(m, **labels[m["mid"]]) for m in cands]
 
 
-def build_evidence(cond, record, top20_mids, *, pred=None, gold=None, intent=None, full_history=None):
-    """Return dict(evidence=[...memories...], show_labels=bool, temporal_instruction=bool, full_context=str|None)."""
-    cands = candidates(record, top20_mids)
+def build_evidence(cond, record, top20_mids, *, pred=None, gold=None, intent=None, full_history=None,
+                   pred_current=None, order=None):
+    """Return dict(evidence=[...memories...], show_labels=bool, temporal_instruction=bool, full_context=str|None).
+
+    pred_current: labels produced with intent forced to 'current' (C-noIntent only).
+    order: optional permutation of the top-20 mids (design-v2 shuffled runs); rank = position in that order.
+    """
+    cands = candidates(record, order or top20_mids)
     out = dict(show_labels=False, temporal_instruction=False, full_context=None)
     if cond == "B1":
         ev = cands[:5]
@@ -40,6 +45,20 @@ def build_evidence(cond, record, top20_mids, *, pred=None, gold=None, intent=Non
         ev = select(attach_labels(cands, labels), intent, log=log)
         out["show_labels"] = True   # same label rendering as B5/B6 so only removal differs
         out["selection_log"] = log
+    elif cond == "C-pad":
+        # C's selection + predicted-irrelevant candidates, shown in retrieval order like B5 (max 20)
+        lab = attach_labels(cands, pred)
+        keep = {m["mid"] for m in select(lab, intent)}
+        ev = [m for m in lab if m["mid"] in keep or m["R"] == "irrelevant"]
+        out["show_labels"], out["n_selected"] = True, len(keep)
+    elif cond == "C-noIntent":
+        ev = select(attach_labels(cands, pred_current), "current")
+        out["show_labels"] = True
+    elif cond == "NR":
+        lab = attach_labels(cands, pred)
+        req = [m for m in lab if m["R"] == "required"]
+        ev = [max(req, key=lambda m: (parse_date(m["date"]), -m["rank"]))] if req else lab[:1]
+        out["show_labels"], out["fallback"] = True, not req
     else:
         raise ValueError(cond)
     out["evidence"] = ev

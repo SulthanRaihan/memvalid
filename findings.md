@@ -28,7 +28,7 @@ Weaknesses found when reviewing the proposal design:
 - **Low power.** n=40, and three runs at temperature 0 are nearly identical, so they add almost no information.
 - **Asymmetric risk.** Removal cannot recover from label errors, whereas B5 still shows the memory. Report a 2×2 table of label correctness × answer correctness.
 
-These changes are awaiting the author's decision. See `blocked_on_human` in the state file.
+The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/protocol.md`, committed before any run): C-pad, C-noIntent, NR baseline, test n=53, shuffled-order runs, McNemar, and B4 moved to the cut list. Only 51 of the 53 test records can support a historical probe; the other 2 have a single evidence turn.
 
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?

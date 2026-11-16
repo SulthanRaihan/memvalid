@@ -67,6 +67,20 @@ def test_router_on_dev_record():
     assert sizes == {"B1": 5, "B2": 5, "B3": 20, "B5": 20, "B6": 20, "C": 5, "D": 5}, sizes
 
 
+def test_design_v2_conditions():
+    rec = {"memories": [TEA, COFFEE, NOISE]}
+    mids = ["s2#0", "s1#0", "s3#0"]  # retrieval order
+    pred = {"s1#0": {"R": "required", "T": "out-of-period"}, "s2#0": {"R": "required", "T": "current-fit"},
+            "s3#0": {"R": "irrelevant", "T": "time-irrelevant"}}
+    ids = lambda c, **kw: [m["mid"] for m in build_evidence(c, rec, mids, pred=pred, intent="current", **kw)["evidence"]]  # noqa: E731
+    assert ids("C-pad") == ["s2#0", "s3#0"]          # stale tea removed, irrelevant padding kept, retrieval order
+    assert ids("NR") == ["s2#0"]                     # newest required
+    cur = {"s1#0": {"R": "required", "T": "out-of-period"}, "s2#0": {"R": "required", "T": "current-fit"},
+           "s3#0": {"R": "irrelevant", "T": "time-irrelevant"}}
+    assert ids("C-noIntent", pred_current=cur) == ["s2#0"]
+    assert ids("B1", order=["s3#0", "s1#0", "s2#0"]) == ["s3#0", "s1#0", "s2#0"]  # shuffled order respected
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
