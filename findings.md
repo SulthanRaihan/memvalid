@@ -36,6 +36,12 @@ Weaknesses found when reviewing the proposal design:
 
 The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/protocol.md`, committed before any run): C-pad, C-noIntent, NR baseline, test n=53, shuffled-order runs, McNemar, and B4 moved to the cut list. Only 51 of the 53 test records can support a historical probe; the other 2 have a single evidence turn.
 
+## Literature notes (2026-11-17)
+- All 18 arXiv refs from the proposal are verified (literature/survey.md).
+- Ceiling: Chronos reports 92.6-95.6% on LongMemEval-S, which supports the stale-memory rate as the primary metric.
+- Qwen-3.5-9B already appears in StateMem, so the choice of Qwen3-8B needs an explicit justification (RaMem comparability, fixed weights).
+- ConvMemory v3 "demote" is close to B6. Check whether it already compares demote with drop.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
