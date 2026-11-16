@@ -40,6 +40,8 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - All 18 arXiv refs from the proposal are verified (literature/survey.md).
 - Ceiling: Chronos reports 92.6-95.6% on LongMemEval-S, which supports the stale-memory rate as the primary metric.
 - Qwen-3.5-9B already appears in StateMem, so the choice of Qwen3-8B needs an explicit justification (RaMem comparability, fixed weights).
+- TSM (Findings ACL 2026) already retrieves by query temporal intent. Our novelty claim must be intent-conditioned REMOVAL under identical labels, not intent per se.
+- Proposal citation typo: THEANINE DOI should read 2025.naacl-long.435. HiCoMER is still unverified.
 - ConvMemory v3 "demote" is close to B6. Check whether it already compares demote with drop.
 
 ## Open Questions
