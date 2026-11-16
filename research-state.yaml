@@ -97,6 +97,13 @@ blocked_on_human:
   - "Confirm B6 definition: proposal Table 2 says 'valid ones first' and '<=5', Alg.1 note says 'rule 3 on all 20, nothing removed'. Implemented: valid (rules 1-2) first in rule-3 order, then the rest; 20 shown."
   - "Confirm B2 recency formula: implemented newest session first among top-20, ties by retrieval rank, keep 5."
   - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
+  - "DECIDE design changes from proposal review (2026-11-16), user asked to pause before continuing:"
+  - "  (a) MUST: annotate OLD value per KU dev+test question (needed for stale-memory rate) - human task"
+  - "  (b) add condition C-pad (C selection padded with irrelevant to 20, B5 order) - length/order control"
+  - "  (c) add ablation C-noIntent (intent forced=current) on historical probe"
+  - "  (d) use reserve 13 in test (n=53); McNemar on discordant pairs; stale-rate as primary"
+  - "  (e) baseline 'newest required' (R labels only, keep latest required)"
+  - "  (f) B4 via API or move to cut list (128k KV cache on Colab)"
   - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"
 
 workspace:

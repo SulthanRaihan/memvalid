@@ -20,6 +20,16 @@ _None yet._
 - B1 (top-5) carries a retrieval handicap (17/72 lose evidence), so C vs B1 is not a pure selection comparison.
 - Prompts and rules may only be tuned on DEV. Do not look at TEST outputs before the freeze.
 
+## Design Review (outer loop 0, pre-experiment)
+Weaknesses found when reviewing the proposal design:
+- **Missing annotation.** The stale-memory rate needs the old value for each KU question.
+- **Confound.** C differs from B5 in what it removes, but also in context length (5 vs 20) and ordering. A C-pad control would separate these.
+- **Intent barely tested.** The intent component goes almost untested on KU, where every question is `current`. A C-noIntent ablation on the historical probe would test it.
+- **Low power.** n=40, and three runs at temperature 0 are nearly identical, so they add almost no information.
+- **Asymmetric risk.** Removal cannot recover from label errors, whereas B5 still shows the memory. Report a 2×2 table of label correctness × answer correctness.
+
+These changes are awaiting the author's decision. See `blocked_on_human` in the state file.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
