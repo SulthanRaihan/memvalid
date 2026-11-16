@@ -88,8 +88,8 @@ milestones:
   - {id: M5, name: "Historical-probe + old-value sheets for human", status: done, result: "probe sheet 53 rows (51 feasible), old-value sheet 68 rows; agent does not write gold"}
   - {id: M5b, name: "Run-loop src/run.py (conditions x seeds, label cache, per-answer trace logs)", status: done, result: "freeze guard (test needs data/processed/FREEZE), D dev-only + needs full gold, B4 blocked, mock backend dev-only; dry run 9 conds x 2 seeds on dev OK"}
   - {id: M5c, name: "Stats src/stats.py (paired bootstrap CI, McNemar exact)", status: done, result: "self-test passes"}
-  - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: pending}
-  - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: pending}
+  - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: done, result: "colab/memvalid_dev_pilot.ipynb (dev only; L4/A100; vllm==0.9.2 pinned, may need bump). Not yet executed - needs Colab Pro."}
+  - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: done, result: "src/judge.py: LongMemEval KU/default prompts verbatim, blind+shuffled, stale/wrong-period prompt j1; audit sampler (30% stratified, verdicts hidden). Mock-tested; real run needs key + JUDGE_MODEL id."}
   - {id: M8, name: "Dev pilot B1-B6, C, D", status: pending}
   - {id: M9, name: "PersonaMem subset selection + audit", status: pending}
 
@@ -104,6 +104,7 @@ blocked_on_human:
   - "Confirm B6 definition: proposal Table 2 says 'valid ones first' and '<=5', Alg.1 note says 'rule 3 on all 20, nothing removed'. Implemented: valid (rules 1-2) first in rule-3 order, then the rest; 20 shown."
   - "Confirm B2 recency formula: implemented newest session first among top-20, ties by retrieval rank, keep 5."
   - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
+  - "RUN colab/memvalid_dev_pilot.ipynb on an L4/A100 Colab runtime (upload AIResearch to MyDrive/MemVALID incl. data/processed/ku_records.jsonl); add DEEPSEEK_API_KEY to Colab Secrets and fill JUDGE_MODEL id"
   - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"
   - "FILL annotations/old_value_sheet.csv (68 rows: old_value_gold) - needed for stale-memory rate"
   - "WRITE historical probe in annotations/historical_probe_sheet.csv (51/53 feasible; question + gold + anchor), then 2nd-annotator check"

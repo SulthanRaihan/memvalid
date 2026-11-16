@@ -10,3 +10,4 @@ __pycache__/
 data/processed/ku_records.jsonl
 data/runs/*mock*/
 data/labels/*mock*/
+data/judged/*mock*/

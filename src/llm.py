@@ -23,6 +23,9 @@ class Chat:
 
     @classmethod
     def judge_from_env(cls, **kw):
+        missing = [v for v in ("DEEPSEEK_API_KEY", "JUDGE_MODEL") if not os.environ.get(v)]
+        if missing:
+            raise SystemExit(f"Set {', '.join(missing)} yourself (Colab secrets or shell env); keys are never stored in the repo.")
         return cls(os.environ.get("JUDGE_BASE_URL", "https://api.deepseek.com/v1"), os.environ["DEEPSEEK_API_KEY"],
                    os.environ["JUDGE_MODEL"], **kw)
 
