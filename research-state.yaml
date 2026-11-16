@@ -86,8 +86,8 @@ milestones:
   - {id: M3b, name: "Design-v2 (approved 2026-11-17): C-pad, C-noIntent, NR, shuffled-order runs; test_v2=53", status: done}
   - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: done, result: "guideline DRAFT v0.1 + 300-row sheet; awaiting human"}
   - {id: M5, name: "Historical-probe + old-value sheets for human", status: done, result: "probe sheet 53 rows (51 feasible), old-value sheet 68 rows; agent does not write gold"}
-  - {id: M5b, name: "Run-loop src/run.py (conditions x seeds, label cache, per-answer trace logs)", status: pending}
-  - {id: M5c, name: "Stats src/stats.py (paired bootstrap CI, McNemar exact)", status: pending}
+  - {id: M5b, name: "Run-loop src/run.py (conditions x seeds, label cache, per-answer trace logs)", status: done, result: "freeze guard (test needs data/processed/FREEZE), D dev-only + needs full gold, B4 blocked, mock backend dev-only; dry run 9 conds x 2 seeds on dev OK"}
+  - {id: M5c, name: "Stats src/stats.py (paired bootstrap CI, McNemar exact)", status: done, result: "self-test passes"}
   - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: pending}
   - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: pending}
   - {id: M8, name: "Dev pilot B1-B6, C, D", status: pending}

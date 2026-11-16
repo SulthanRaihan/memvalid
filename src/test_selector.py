@@ -78,7 +78,10 @@ def test_design_v2_conditions():
     cur = {"s1#0": {"R": "required", "T": "out-of-period"}, "s2#0": {"R": "required", "T": "current-fit"},
            "s3#0": {"R": "irrelevant", "T": "time-irrelevant"}}
     assert ids("C-noIntent", pred_current=cur) == ["s2#0"]
-    assert ids("B1", order=["s3#0", "s1#0", "s2#0"]) == ["s3#0", "s1#0", "s2#0"]  # shuffled order respected
+    base = set(ids("B5"))
+    shuf = [ids("B5", shuffle_seed=s) for s in (1, 2, 3)]
+    assert all(set(x) == base for x in shuf)          # membership unchanged under shuffle
+    assert ids("C", shuffle_seed=2) == ids("C")       # date-ordered condition unaffected
 
 
 if __name__ == "__main__":

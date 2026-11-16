@@ -17,6 +17,8 @@ _None yet._
 - The local GPU is a GTX 1650 (4 GB), so only retrieval and embedding run locally. Qwen3-8B generation must run on Colab (vLLM) or through an API.
 - Some tasks are for humans only: gold R/T labels, second-annotator checks, historical-probe gold answers, and the 30% audit of the judge. The agent may only produce drafts that are clearly marked as unverified. Drafts never feed oracle D or the judge.
 - CPU embedding of all 72 haystacks takes about 15 minutes. Cache the top-20 (`data/processed/ku_top20.json`) and never re-embed per condition.
+- Shuffled-order runs (design-v2 d2) only change *presentation order*, and only for retrieval-ordered conditions (B1, B3, B5, C-pad). Conditions whose order is defined by the design (B2, B6, C, D, C-noIntent, NR) give identical seeded runs at temperature 0. Report this asymmetry; across-seed variance is only defined for the shuffled conditions.
+- Labels are computed once per question on retrieval order and reused by every condition and seed, so B5/B6/C/C-pad/NR always see identical labels.
 - B1 (top-5) carries a retrieval handicap (17/72 lose evidence), so C vs B1 is not a pure selection comparison.
 - Prompts and rules may only be tuned on DEV. Do not look at TEST outputs before the freeze.
 

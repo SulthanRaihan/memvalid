@@ -16,14 +16,32 @@ def attach_labels(cands, labels):
     return [dict(m, **labels[m["mid"]]) for m in cands]
 
 
+SHUFFLABLE = ("B1", "B3", "B5", "C-pad")  # conditions whose presentation order is retrieval order
+
+
 def build_evidence(cond, record, top20_mids, *, pred=None, gold=None, intent=None, full_history=None,
-                   pred_current=None, order=None):
+                   pred_current=None, shuffle_seed=0):
     """Return dict(evidence=[...memories...], show_labels=bool, temporal_instruction=bool, full_context=str|None).
 
     pred_current: labels produced with intent forced to 'current' (C-noIntent only).
-    order: optional permutation of the top-20 mids (design-v2 shuffled runs); rank = position in that order.
+    shuffle_seed: design-v2 (d2). 0 = retrieval order. k>0 permutes the PRESENTATION order of SHUFFLABLE
+    conditions with one fixed permutation of the top-20 per (question, seed); membership never changes.
+    Conditions whose order is defined by design (B2 recency, B6 labels, C/D/C-noIntent date, NR single)
+    are unaffected, so their seeded runs are identical (documented limitation).
     """
-    cands = candidates(record, order or top20_mids)
+    out = _build(cond, record, top20_mids, pred, gold, intent, full_history, pred_current)
+    if shuffle_seed and cond in SHUFFLABLE:
+        import random
+        perm = list(top20_mids)
+        random.Random(f"{record.get('question_id', '')}|{shuffle_seed}").shuffle(perm)
+        pos = {mid: i for i, mid in enumerate(perm)}
+        out["evidence"] = sorted(out["evidence"], key=lambda m: pos[m["mid"]])
+    out["shuffle_seed"] = shuffle_seed if cond in SHUFFLABLE else 0
+    return out
+
+
+def _build(cond, record, top20_mids, pred, gold, intent, full_history, pred_current):
+    cands = candidates(record, top20_mids)
     out = dict(show_labels=False, temporal_instruction=False, full_context=None)
     if cond == "B1":
         ev = cands[:5]

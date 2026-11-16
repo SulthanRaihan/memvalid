@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 data/processed/ku_records.jsonl
+data/runs/*mock*/
+data/labels/*mock*/
