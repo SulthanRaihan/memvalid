@@ -104,7 +104,7 @@ blocked_on_human:
   - "Confirm B6 definition: proposal Table 2 says 'valid ones first' and '<=5', Alg.1 note says 'rule 3 on all 20, nothing removed'. Implemented: valid (rules 1-2) first in rule-3 order, then the rest; 20 shown."
   - "Confirm B2 recency formula: implemented newest session first among top-20, ties by retrieval rank, keep 5."
   - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
-  - "COMPUTE PLATFORM: Kaggle phone verification failing (likely +86 number). Try +62 number; else ModelScope notebook (A10 24GB, bf16) or AutoDL. Agent will adapt notebook once chosen."
+  - "COMPUTE PLATFORM: ModelScope Notebook chosen (user logged in 2026-11-17). Upload memvalid_upload.zip and run colab/memvalid_dev_pilot_modelscope.ipynb (A10, bf16). Needs Alibaba Cloud binding for free GPU."
   - "Create phone-verified Kaggle account; upload AIResearch as private Kaggle Dataset 'memvalid' (incl. data/processed/ku_records.jsonl); run colab/memvalid_dev_pilot_kaggle.ipynb (GPU T4 x2, Internet on)"
   - "DeepSeek account + key in Kaggle Secrets; fill JUDGE_MODEL id"
   - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"

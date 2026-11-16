@@ -13,3 +13,4 @@ data/labels/*mock*/
 data/judged/*mock*/
 data/runs/*local*/
 data/labels/*local*/
+memvalid_upload.zip
