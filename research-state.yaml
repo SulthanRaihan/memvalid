@@ -30,8 +30,8 @@ constraints:
 
 datasets:
   longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 40, reserve: 13, excluded: 4}, status: frozen, files: [data/processed/ku_records.jsonl, data/processed/ku_split.json, data/processed/ku_top20.json]}
-  historical_probe: {role: "past state", n: 40, source: "derived from LongMemEval-KU test records", status: not_started}
-  personamem_subset: {role: "evolution / transfer", n: 80, conditions: [B1, B3, B5, B6, C], status: not_started}
+  historical_probe: {role: "past state", n: 40, source: "derived from the 40 frozen LongMemEval-KU test records", status: not_started, note: "agent may only DRAFT questions; gold old-value + second-annotator check are human"}
+  personamem_subset: {role: "evolution / transfer", n: 80, mix: {full_evolution: 30, latest_preference: 25, revisit_reasons: 15, shared_facts: 10}, history: 32k, conditions: [B1, B3, B5, B6, C], status: not_downloaded}
 
 conditions:
   B1: "Semantic top-5"
@@ -78,7 +78,7 @@ milestones:
   - {id: M0, name: "Workspace + git init", status: done}
   - {id: M1, name: "Download LongMemEval, extract KU (78/72), reproduce retrieval audit (top-20 recall 72/72)", status: done, result: "exact match 72/70/55, any@5 70"}
   - {id: M2, name: "Freeze history-disjoint dev/test split (~15/~40)", status: done, result: "dev15/test40/reserve13, 4 excluded; rule needs author confirmation"}
-  - {id: M3, name: "Pipeline skeleton: loader, bge index, logging, condition router B1-B6/C/D", status: pending}
+  - {id: M3, name: "Pipeline skeleton: loader, bge index, logging, condition router B1-B6/C/D", status: done, result: "src/selector.py, conditions.py, prompts.py (v0), llm.py, labeling.py; 8 unit tests pass. Run-loop + judge harness still to write (needs model endpoint to test)."}
   - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: pending}
   - {id: M5, name: "Historical-probe DRAFT questions for human verification", status: pending}
   - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: pending}
@@ -94,6 +94,9 @@ outer_loop:
 blocked_on_human:
   - "Confirm split rule: 'share a history' = share any answer_session_id (excluded 07741c44/45, 89941a93/94)"
   - "Review annotations/RT_guideline.md (DRAFT v0.1)"
+  - "Confirm B6 definition: proposal Table 2 says 'valid ones first' and '<=5', Alg.1 note says 'rule 3 on all 20, nothing removed'. Implemented: valid (rules 1-2) first in rule-3 order, then the rest; 20 shown."
+  - "Confirm B2 recency formula: implemented newest session first among top-20, ties by retrieval rank, keep 5."
+  - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
   - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"
 
 workspace:
