@@ -1,0 +1,22 @@
+{
+ "all@5": 55,
+ "all@10": 70,
+ "all@20": 72,
+ "any@5": 70,
+ "any@10": 71,
+ "any@20": 72,
+ "n": 72,
+ "wall_time_s": 875.7,
+ "evidence_per_q": {
+  "1": 2,
+  "2": 68,
+  "3": 2
+ },
+ "mean_memories": 242.7,
+ "split": {
+  "dev": 15,
+  "test": 40,
+  "reserve": 13,
+  "excluded_shared_history": 4
+ }
+}

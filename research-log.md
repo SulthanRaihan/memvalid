@@ -5,3 +5,5 @@ Chronological record of research decisions and actions. Append-only.
 | # | Date | Type | Summary |
 |---|------|------|---------|
 | 1 | 2026-11-16 | bootstrap | Read the thesis proposal (MemVALID). Initialised the workspace from the autoresearch templates. Seeded the state with RQ1–RQ3, H1–H3, the 8 conditions, the datasets, the human-only tasks and the freeze rule. Compute check: GTX 1650 4 GB, so retrieval runs locally and generation goes through Colab or an API. |
+| 2 | 2026-11-16 | inner-loop | M1 (protocol 1406c3a): downloaded LongMemEval-S cleaned (78 KU questions, 72 non-abstention). Retrieval audit with bge-small reproduced the proposal exactly: all@20 72/72, all@10 70/72, all@5 55/72, any@5 70/72. Froze the dev/test split (15/40/13 reserve, 4 shared-history records excluded, seed 20261116). The split rule needs confirmation from the author. |
+| 3 | 2026-11-16 | bootstrap | Drafted the R/T annotation guideline v0.1 (annotations/RT_guideline.md) for human review. |

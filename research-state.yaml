@@ -29,7 +29,7 @@ constraints:
   freeze_rule: "Prompts/rules tuned on DEV only. TEST sets untouched until freeze (Mar 2027)."
 
 datasets:
-  longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 40}, status: not_downloaded}
+  longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 40, reserve: 13, excluded: 4}, status: frozen, files: [data/processed/ku_records.jsonl, data/processed/ku_split.json, data/processed/ku_top20.json]}
   historical_probe: {role: "past state", n: 40, source: "derived from LongMemEval-KU test records", status: not_started}
   personamem_subset: {role: "evolution / transfer", n: 80, conditions: [B1, B3, B5, B6, C], status: not_started}
 
@@ -76,8 +76,8 @@ experiments:
 
 milestones:
   - {id: M0, name: "Workspace + git init", status: done}
-  - {id: M1, name: "Download LongMemEval, extract KU (78/72), reproduce retrieval audit (top-20 recall 72/72)", status: pending}
-  - {id: M2, name: "Freeze history-disjoint dev/test split (~15/~40)", status: pending}
+  - {id: M1, name: "Download LongMemEval, extract KU (78/72), reproduce retrieval audit (top-20 recall 72/72)", status: done, result: "exact match 72/70/55, any@5 70"}
+  - {id: M2, name: "Freeze history-disjoint dev/test split (~15/~40)", status: done, result: "dev15/test40/reserve13, 4 excluded; rule needs author confirmation"}
   - {id: M3, name: "Pipeline skeleton: loader, bge index, logging, condition router B1-B6/C/D", status: pending}
   - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: pending}
   - {id: M5, name: "Historical-probe DRAFT questions for human verification", status: pending}
@@ -91,7 +91,10 @@ outer_loop:
   last_direction: null
   last_reflection: ""
 
-blocked_on_human: []
+blocked_on_human:
+  - "Confirm split rule: 'share a history' = share any answer_session_id (excluded 07741c44/45, 89941a93/94)"
+  - "Review annotations/RT_guideline.md (DRAFT v0.1)"
+  - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"
 
 workspace:
   findings: "findings.md"

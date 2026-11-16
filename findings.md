@@ -4,15 +4,11 @@
 When the same validity labels are already shown to the generator, does removing invalid memories add value beyond the labels themselves (C vs B5) or beyond re-ranking (C vs B6), and does this hold for historical and evolution intents?
 
 ## Current Understanding
-Nothing has been measured in this workspace yet. The proposal's preliminary audit used bge-small-en-v1.5 on 72 knowledge-update (KU) records:
-- the top-20 contains all evidence turns in 72/72 records;
-- the top-10 contains all of them in 70/72;
-- the top-5 contains all of them in only 55/72 (at least one evidence turn in 70).
-
-So the problem is *choosing among the top-20*, not retrieval. This audit still has to be reproduced here (milestone M1).
+The retrieval audit has been reproduced exactly (M1). With bge-small-en-v1.5 and user turns as units, the top-20 always contains every evidence turn. The top-5 misses at least one in 24% of KU questions. Almost every KU question (68/72) has exactly two evidence turns, the old value and the new value. So in the current-state setting, stale evidence is present in the candidate pool for nearly every question. The open question is whether removing it beats labelling it.
 
 ## Key Results
-_None yet._
+- **M1 (confirmatory):** all@20 = 72/72, all@10 = 70/72, all@5 = 55/72, any@5 = 70/72. These match the proposal. See `experiments/m1-retrieval-audit/`.
+- Frozen KU split: dev 15 / test 40 / reserve 13; 4 records with a shared history are excluded.
 
 ## Patterns and Insights
 _None yet._
@@ -20,6 +16,8 @@ _None yet._
 ## Lessons and Constraints
 - The local GPU is a GTX 1650 (4 GB), so only retrieval and embedding run locally. Qwen3-8B generation must run on Colab (vLLM) or through an API.
 - Some tasks are for humans only: gold R/T labels, second-annotator checks, historical-probe gold answers, and the 30% audit of the judge. The agent may only produce drafts that are clearly marked as unverified. Drafts never feed oracle D or the judge.
+- CPU embedding of all 72 haystacks takes about 15 minutes. Cache the top-20 (`data/processed/ku_top20.json`) and never re-embed per condition.
+- B1 (top-5) carries a retrieval handicap (17/72 lose evidence), so C vs B1 is not a pure selection comparison.
 - Prompts and rules may only be tuned on DEV. Do not look at TEST outputs before the freeze.
 
 ## Open Questions
