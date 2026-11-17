@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemVALID Progress 002</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--line:#e3e1da;--ok:#2e7d4f;--warn:#a5631b;--card:#fff;--chip:#eef2f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ecebe6;--muted:#a09e97;--line:#33342f;--ok:#6cc08e;--warn:#e3a55a;--card:#202124;--chip:#283040}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#ecebe6;--muted:#a09e97;--line:#33342f;--ok:#6cc08e;--warn:#e3a55a;--card:#202124;--chip:#283040}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.1rem;margin:30px 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:10px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.9rem}
+.chip{display:inline-block;background:var(--chip);border-radius:6px;padding:0 6px;font-size:.85rem}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}
+ul{padding-left:20px}code{font-size:.9em}
+.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>MemVALID: progress report 002</h1>
+<p class="sub">17 Nov 2026 · Pipeline, data and design are ready. <b>No real experiment has run yet</b>; the next step needs a GPU and your annotations.</p>
+
+<h2>What changed since report 001</h2>
+<div class="card scroll"><table>
+<tr><th>Area</th><th>Status</th></tr>
+<tr><td>Design-v2 (approved by you)</td><td><span class="ok">pre-registered</span> before any run: C-pad, C-noIntent, NR baseline, test n = 53, shuffled-order seeds, McNemar, B4 moved to the cut list</td></tr>
+<tr><td>Pipeline</td><td>selector (Alg. 1), 11-condition router, prompts v0, labeller, runner with a freeze guard, blind judge (LongMemEval prompts verbatim), stats (bootstrap CI, McNemar), MC scorer: <span class="ok">13 unit tests pass</span></td></tr>
+<tr><td>Smoke test (Qwen3-0.6B, CPU)</td><td>caught 2 real bugs, now fixed. The labeller parser was <b>silently</b> falling back on every label, which would have turned C into plain top-5. Label errors are now logged per answer.</td></tr>
+<tr><td>Datasets</td><td>LongMemEval-KU dev 15 / test 53 · PersonaMem subset 80 (top-20 cached) · historical probe: <span class="warn">waiting for you</span></td></tr>
+<tr><td>Literature</td><td>21/22 references verified; <code>literature/survey.md</code> maps each paper to the comparison that tests it</td></tr>
+<tr><td>Thesis</td><td>Chapter 3 draft v0.1 (<code>paper/ch3_research_design.md</code>)</td></tr>
+<tr><td>Compute</td><td>ModelScope notebook (A10, bf16) + <code>memvalid_upload.zip</code> (3.5 MB)</td></tr>
+</table></div>
+
+<h2>Things worth knowing</h2>
+<ul>
+<li><b>Framing.</b> TSM (Findings ACL 2026) already retrieves by query temporal intent. Claim <i>intent-conditioned removal under identical labels</i>, not "intent" alone.</li>
+<li><b>Ceiling.</b> LongMemEval-S systems report 86–96%, so the stale-memory rate is the right primary metric.</li>
+<li><b>Prompts are small</b> (~2k tokens for 20 memories), so the GPU time and judge cost will be low.</li>
+<li><b>PersonaMem has no dates.</b> We use ordinal pseudo-dates, so the T labels carry less signal there.</li>
+<li><b>Proposal typo.</b> The THEANINE DOI should read <code>2025.naacl-long.435</code>.</li>
+</ul>
+
+<h2>Needs you (critical path first)</h2>
+<div class="card"><ol>
+<li><span class="chip">☁️ ModelScope</span> Upload the zip and run the notebook up to <b>cell 6 (mini pilot)</b>, then send me the output.</li>
+<li><span class="chip">👤</span> Fill <code>annotations/old_value_sheet.csv</code> (68 rows) and write the historical probe (<code>historical_probe_sheet.csv</code>).</li>
+<li><span class="chip">👤</span> Confirm: split rule, B2 recency formula, B6 definition, and the PersonaMem pseudo-dates and type proxy.</li>
+<li><span class="chip">👤</span> Tell your supervisor about design-v2; find a second annotator; DeepSeek key + judge model id; HiCoMER link.</li>
+</ol></div>
+
+<h2>Next (agent, once the pilot output arrives)</h2>
+<ul><li>Check that the labels parse cleanly, analyse the dev pilot (label distribution, stale cases, tokens), iterate prompts on dev only, then write report 003.</li></ul>
+</main></body></html>
