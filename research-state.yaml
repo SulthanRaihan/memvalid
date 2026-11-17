@@ -109,7 +109,7 @@ blocked_on_human:
   - "CONFIRM PersonaMem decisions: (1) ordinal pseudo-dates since data has no timestamps; (2) provide_preference_aligned_recommendations as proxy for 'acknowledge latest preference' (no exact type in CSV)"
   - "DeepSeek account + key in Kaggle Secrets; fill JUDGE_MODEL id"
   - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"
-  - "FILL annotations/old_value_sheet.csv (68 rows: old_value_gold) - needed for stale-memory rate"
+  - "old_value_sheet.csv FILLED BY LLM at author request (annotator=LLM (Claude); author review pending). Author must decide 11 REVIEW-flagged rows; then set annotator to LLM+author-verified. Report LLM annotation in thesis."
   - "WRITE historical probe in annotations/historical_probe_sheet.csv (51/53 feasible; question + gold + anchor), then 2nd-annotator check"
   - "FILL annotations/dev_candidates_for_annotation.csv (300 rows R_gold/T_gold) after finalising RT_guideline"
   - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"
