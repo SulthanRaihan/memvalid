@@ -54,9 +54,12 @@ class MockJudge:
 
 
 def load_old_values():
+    """old_value_gold = the outdated value that is WRONG for this question (old value for current-state questions,
+    the newer value for questions asking about the past). Evolution/comparison questions are excluded."""
     p = ROOT / "annotations/old_value_sheet.csv"
     return {r["question_id"]: r["old_value_gold"].strip() for r in csv.DictReader(p.open(encoding="utf-8-sig"))
-            if r["old_value_gold"].strip()}
+            if r["old_value_gold"].strip() and r.get("intent_gold", "").strip() != "evolution"
+            and "both" not in r.get("notes", "").lower()}
 
 
 def load_probe_new_values():

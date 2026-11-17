@@ -53,6 +53,14 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 ## KU question mix (found while preparing the old-value sheet)
 - Not every LongMemEval-KU question is current-state. Some ask for BOTH the old and the new value, e.g. `031748ae` "How many engineers when I started … and now?". These are effectively *evolution* intent. Mentioning the old value is correct there, so they are excluded from the stale-memory rate (annotators write `asks both old and new` in notes). The pilot should check whether the labeller predicts `evolution` for them.
 
+## KU intent mix (old-value sheet review, 2026-11-17; agent suggestions, UNVERIFIED)
+- LongMemEval-KU is NOT purely current-state. Suggested intents: dev = 12 current / 2 historical / 1 evolution; test_v2 = 44 current / 5 historical / 4 evolution. 7 questions have no usable outdated value.
+- Consequences:
+  1. **H1 (stale rate) is computed on current-state questions only.** For historical KU questions, the "wrong value" is the NEWER one, which links them to H2.
+  2. **KU tests the intent component as well** (partly answering design-review weakness 5). Report results per intent.
+  3. **D now uses the human-verified intent_gold** (it was hard-coded to 'current', a latent bug).
+- The `old_value_gold` column means "the outdated value that is wrong for this question".
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?

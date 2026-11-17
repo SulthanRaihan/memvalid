@@ -33,7 +33,8 @@ def main(run_dir, label_dir=None):
     p = ROOT / "annotations/old_value_sheet.csv"
     if p.exists():
         old = {r["question_id"]: r["old_value_gold"].strip() for r in csv.DictReader(p.open(encoding="utf-8-sig"))
-               if r["old_value_gold"].strip() and "both" not in r["notes"].lower()}
+               if r["old_value_gold"].strip() and r.get("intent_gold", "").strip() != "evolution"
+               and "both" not in r.get("notes", "").lower()}
 
     rows = defaultdict(list)
     for f in sorted(run_dir.glob("*.jsonl")):

@@ -97,6 +97,13 @@ def load_probe():
     return items
 
 
+def load_gold_intent():
+    """Human-verified intent per KU question (old_value_sheet.csv, column intent_gold). D needs it for every dev question."""
+    path = ROOT / "annotations/old_value_sheet.csv"
+    rows = {r["question_id"]: r.get("intent_gold", "").strip() for r in csv.DictReader(path.open(encoding="utf-8-sig"))}
+    return rows
+
+
 def load_gold():
     path = ROOT / "annotations/dev_candidates_for_annotation.csv"
     gold = {}
@@ -150,6 +157,11 @@ def main(argv=None):
     if a.limit:
         items = items[: a.limit]
     gold = load_gold() if "D" in a.conds else None
+    gold_intent = load_gold_intent() if "D" in a.conds else None
+    if gold_intent is not None:
+        missing = [q for q, _ in [(r["question_id"], t) for r, t in load_items(a.dataset, a.split)] if not gold_intent.get(q)]
+        if missing:
+            sys.exit(f"intent_gold missing for {len(missing)} dev questions in old_value_sheet.csv (human task); D cannot run.")
     name = f"{a.dataset}_{a.split}_{a.backend}{('_' + a.tag) if a.tag else ''}"
     out_dir = ROOT / "data/runs" / name
     lab_dir = ROOT / "data/labels" / f"{a.dataset}_{a.split}_{a.backend}"
@@ -172,7 +184,7 @@ def main(argv=None):
                     if cond == "C-noIntent":
                         kw.update(pred_current=get_labels(chat, rec, top20, "current", lab_dir)["labels"])
                     if cond == "D":
-                        kw.update(gold=gold[rec["question_id"]], intent="current")  # KU dev questions are current-state
+                        kw.update(gold=gold[rec["question_id"]], intent=gold_intent[rec["question_id"]])  # human-verified intent
                     ev = build_evidence(cond, rec, top20, shuffle_seed=seed, **kw)
                     t0 = time.time()
                     r = chat(generator_prompt(rec["question"], rec["question_date"], ev, options=rec.get("options")))
