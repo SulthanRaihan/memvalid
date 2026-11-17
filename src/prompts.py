@@ -6,8 +6,10 @@ replaces it; being dated before the question is not out-of-period), irrelevant -
 (dev 6a1eabeb: newest evidence was labelled out-of-period, old one historical-fit, so C selected nothing).
 v3 (2026-11-17, dev pilot): the T vocabulary offered to the labeller depends on the intent (historical-fit only for
 historical/evolution, current-fit only for current/evolution); the worked example matches the intent; the parser
-rejects T values outside the intent's set (logged). (dev 6a1eabeb under v2: both evidence turns -> historical-fit.)"""
-PROMPT_VERSION = "v3"
+rejects T values outside the intent's set (logged). (dev 6a1eabeb under v2: both evidence turns -> historical-fit.)
+v4 (2026-11-17, dev pilot v3 analysis): candidates are listed to the labeller OLDEST -> NEWEST and the prompt says so
+(dev v3: older evidence labelled current-fit in 4/12 current questions; historical questions 0/2)."""
+PROMPT_VERSION = "v4"
 
 ALLOWED_T = {
     "current": ("current-fit", "out-of-period", "time-irrelevant"),
@@ -108,7 +110,7 @@ T (temporal role). First find the memories that state a value of the asked attri
 
 Question: {q}
 
-Memories:
+Memories (listed from OLDEST to NEWEST; a memory further down is more recent):
 {mems}
 
 Reply with JSON only: {{"labels": [{{"id": <int>, "R": "...", "T": "..."}}, ...]}} with one entry per memory id."""

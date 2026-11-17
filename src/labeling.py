@@ -3,7 +3,7 @@ import json
 import re
 
 from .prompts import ALLOWED_T, intent_messages, rt_messages
-from .selector import INTENTS, R_VALUES, T_VALUES
+from .selector import INTENTS, R_VALUES, T_VALUES, date_key
 
 FALLBACK = {"R": "supportive", "T": "time-irrelevant"}  # keeps a memory under every intent; logged as parse failure
 
@@ -60,8 +60,10 @@ def label(chat, question, qdate, cands, intent=None):
         intent, err = parse_intent(r["text"])
         if err:
             trace["errors"].append(err)
-    r = chat(rt_messages(question, qdate, intent, cands))
+    # v4: present candidates oldest -> newest so supersession is a local comparison; labels map back by mid
+    ordered = sorted(cands, key=lambda m: (date_key(m["date"]), m["mid"].split("#")[0], int(m["mid"].split("#")[-1])))
+    r = chat(rt_messages(question, qdate, intent, ordered))
     trace["calls"].append(r)
-    labs, errs = parse_rt(r["text"], len(cands), ALLOWED_T[intent])
+    labs, errs = parse_rt(r["text"], len(ordered), ALLOWED_T[intent])
     trace["errors"] += errs
-    return intent, {m["mid"]: l for m, l in zip(cands, labs)}, trace
+    return intent, {m["mid"]: l for m, l in zip(ordered, labs)}, trace

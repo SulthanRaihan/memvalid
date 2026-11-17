@@ -119,7 +119,10 @@ def get_labels(chat, rec, top20, mode, cache_dir):
     """mode: 'pred' (intent predicted) or 'current' (intent forced, for C-noIntent)."""
     f = cache_dir / f"{rec['question_id']}__{mode}.json"
     if f.exists():
-        return json.loads(f.read_text(encoding="utf-8"))
+        cached = json.loads(f.read_text(encoding="utf-8"))
+        if cached.get("prompt_version") == PROMPT_VERSION:
+            return cached
+        # stale cache from an older prompt version: relabel (old file overwritten below)
     by = {m["mid"]: m for m in rec["memories"]}
     cands = [by[mid] for mid in top20]
     intent, labs, trace = label(chat, rec["question"], rec["question_date"], cands, intent=None if mode == "pred" else "current")
@@ -164,7 +167,7 @@ def main(argv=None):
             sys.exit(f"intent_gold missing for {len(missing)} dev questions in old_value_sheet.csv (human task); D cannot run.")
     name = f"{a.dataset}_{a.split}_{a.backend}{('_' + a.tag) if a.tag else ''}"
     out_dir = ROOT / "data/runs" / name
-    lab_dir = ROOT / "data/labels" / f"{a.dataset}_{a.split}_{a.backend}"
+    lab_dir = ROOT / "data/labels" / f"{a.dataset}_{a.split}_{a.backend}_{PROMPT_VERSION}"  # one cache per prompt version
     out_dir.mkdir(parents=True, exist_ok=True)
     lab_dir.mkdir(parents=True, exist_ok=True)
 

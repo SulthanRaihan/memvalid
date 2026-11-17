@@ -45,7 +45,7 @@ cells = [
     md("### 6. MINI PILOT: 2 dev questions × 3 conditions. Send this output to Claude, then wait."),
     code("!python -m src.run --dataset ku --split dev --conds B1 B5 C --seeds 0 --backend env --limit 2 --tag qwen3-8b-kaggle-mini\n"
          "import json\n"
-         "for f in sorted(glob.glob('data/labels/ku_dev_env/*.json')):\n"
+         "for f in sorted(glob.glob('data/labels/ku_dev_env_v4/*.json')):\n"
          "    d = json.load(open(f)); labs = d['labels'].values()\n"
          "    from collections import Counter\n"
          "    print(os.path.basename(f), '| intent:', d['intent'], '| errors:', d['trace']['errors'])\n"

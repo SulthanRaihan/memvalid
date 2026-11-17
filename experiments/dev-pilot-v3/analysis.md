@@ -1,6 +1,6 @@
 # Dev pilot v3 — 15 dev questions, seed 0 (EXPLORATORY)
 
-Qwen3-8B fp16 on Kaggle 2×T4 (vLLM 0.11.0, enforce-eager), prompts v3, labels cached.
+Qwen3-8B fp16 on Kaggle 2×T4 (vLLM 0.11.0, enforce-eager), prompts v3, labels cached in `data/labels/ku_dev_env_v3/`.
 **Scoring: the agent's manual reading of the dev answers. This is diagnostic only; the blind judge gives the official numbers.** Dev items may be inspected and used for tuning.
 
 ## Correctness by intent (manual)
