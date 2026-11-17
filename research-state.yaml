@@ -29,7 +29,7 @@ constraints:
   freeze_rule: "Prompts/rules tuned on DEV only. TEST sets untouched until freeze (Mar 2027)."
 
 datasets:
-  longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 40, reserve: 13, excluded: 4}, status: frozen, files: [data/processed/ku_records.jsonl, data/processed/ku_split.json, data/processed/ku_top20.json]}
+  longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 39, test_v2: 52, excluded_shared_history: 4, excluded_label_noise: 1 (618f13b2)}, status: frozen, files: [data/processed/ku_records.jsonl, data/processed/ku_split.json, data/processed/ku_top20.json]}
   historical_probe: {role: "past state", n: 40, source: "derived from the 40 frozen LongMemEval-KU test records", status: not_started, note: "agent may only DRAFT questions; gold old-value + second-annotator check are human"}
   personamem_subset: {role: "evolution / transfer (TEST-only)", n: 80, mix: {track_full_preference_evolution: 30, provide_preference_aligned_recommendations: 25, recalling_the_reasons_behind_previous_updates: 15, recall_user_shared_facts: 10}, history: 32k, conditions: [B1, B3, B5, B6, C], status: built, files: [data/processed/personamem_subset.json, data/processed/personamem_records.jsonl, data/processed/personamem_top20.json], note: "no dates in data -> ordinal pseudo-dates Session k, turn j; MC exact-match scoring (src/score_mc.py)"}
 
@@ -109,7 +109,6 @@ blocked_on_human:
   - "CONFIRM PersonaMem decisions: (1) ordinal pseudo-dates since data has no timestamps; (2) provide_preference_aligned_recommendations as proxy for 'acknowledge latest preference' (no exact type in CSV)"
   - "DeepSeek account + key in Kaggle Secrets; fill JUDGE_MODEL id"
   - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"
-  - "old_value_sheet.csv FILLED BY LLM at author request (annotator=LLM (Claude); author review pending). Author must decide 11 REVIEW-flagged rows; then set annotator to LLM+author-verified. Report LLM annotation in thesis."
   - "WRITE historical probe in annotations/historical_probe_sheet.csv (51/53 feasible; question + gold + anchor), then 2nd-annotator check"
   - "FILL annotations/dev_candidates_for_annotation.csv (300 rows R_gold/T_gold) after finalising RT_guideline"
   - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"

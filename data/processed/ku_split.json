@@ -36,7 +36,6 @@
   "5831f84d",
   "5a4f22c0",
   "6071bd76",
-  "618f13b2",
   "69fee5aa",
   "71315a70",
   "72e3ee87",
@@ -103,7 +102,6 @@
   "5c40ec5b",
   "603deb26",
   "6071bd76",
-  "618f13b2",
   "69fee5aa",
   "6a27ffc2",
   "6aeb4375",
@@ -136,5 +134,9 @@
   "f685340e",
   "f9e8c073"
  ],
- "test_v2_rule": "design-v2 (d1): frozen test 40 + reserve 13; original 'test' kept for reporting"
+ "test_v2_rule": "design-v2 (d1): frozen test 40 + reserve 13; original 'test' kept for reporting",
+ "excluded_label_noise": [
+  "618f13b2"
+ ],
+ "excluded_label_noise_rule": "design-v2 addendum A1: LongMemEval timestamp order contradicts gold answer"
 }

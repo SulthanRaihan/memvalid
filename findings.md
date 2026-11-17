@@ -62,8 +62,8 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - The `old_value_gold` column means "the outdated value that is wrong for this question".
 
 ## Old-value annotation status
-- At the author's request the LLM filled `old_value_gold` and `intent_gold` (59 values; 5 evolution rows are blank by design; 4 rows have no value). The annotator is recorded as "LLM (Claude); author review pending", and 11 rows are flagged REVIEW. The thesis must report this procedure.
-- **Data-quality issue `618f13b2` (test):** the LongMemEval timestamps order the evidence turns opposite to the gold answer. Any date-based method (B2, NR, C) is misled here. Decide whether to exclude it or report it as a known label-noise case.
+- At the author's request the LLM filled `old_value_gold` and `intent_gold` (59 values; 5 evolution rows are blank by design; 4 rows have no value). The annotator is recorded as "LLM (Claude); LLM (Claude), author-verified 2026-11-17". The author accepted all 11 flagged suggestions. The thesis must report this procedure.
+- **Data-quality issue `618f13b2` (test):** the LongMemEval timestamps order the evidence turns opposite to the gold answer. Any date-based method (B2, NR, C) is misled here. **Excluded** (design-v2 addendum A1), so test_v2 now has n = 52.
 
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
