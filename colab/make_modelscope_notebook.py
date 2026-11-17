@@ -17,7 +17,7 @@ cells = [
     md("### 2. Unpack the project"),
     code("%cd /mnt/workspace\n!unzip -oq memvalid_upload.zip -d MemVALID\n%cd /mnt/workspace/MemVALID\n!ls && ls data/processed"),
     md("### 3. Install vLLM (skip if the image already has it) and download Qwen3-8B from ModelScope"),
-    code("import importlib.util\nif importlib.util.find_spec('vllm') is None:\n    !pip -q install vllm==0.9.2\n"
+    code("import importlib.util\nif importlib.util.find_spec('vllm') is None:\n    !pip -q install vllm==0.11.0\n"
          "!pip show vllm | head -2\n"
          "!modelscope download --model Qwen/Qwen3-8B --local_dir /mnt/workspace/models/Qwen3-8B\n"
          "!ls /mnt/workspace/models/Qwen3-8B | head"),
