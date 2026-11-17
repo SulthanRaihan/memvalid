@@ -32,12 +32,17 @@ def parse_intent(text):
 
 def parse_rt(text, n, allowed_t=T_VALUES):
     """allowed_t: T values valid for the question's intent (v3); others count as missing and are logged."""
-    errors, labels = [], {}
+    errors, labels, normalized = [], {}, 0
     try:
         for e in _json(text).get("labels", []):
             i = int(e.get("id", -1))
-            if 0 <= i < n and e.get("R") in R_VALUES and e.get("T") in allowed_t:
-                labels[i] = {"R": e["R"], "T": e["T"]}
+            r = e.get("R")
+            if r == "time-irrelevant" and e.get("T") == "time-irrelevant":  # observed slip (dev v3): T value written as R
+                r, normalized = "irrelevant", normalized + 1
+            if 0 <= i < n and r in R_VALUES and e.get("T") in allowed_t:
+                labels[i] = {"R": r, "T": e["T"]}
+        if normalized:
+            errors.append(f"r_normalized:{normalized}")
     except Exception as ex:
         errors.append(f"rt_parse_failure:{type(ex).__name__}")
     missing = [i for i in range(n) if i not in labels]

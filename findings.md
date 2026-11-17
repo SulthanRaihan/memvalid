@@ -92,6 +92,12 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - 5K PB: the T labels of the two evidence turns are INVERTED (23 May 27:12 → current-fit; 30 May 25:50 → out-of-period), so C keeps both and answers 27:12.
 - **Decision:** stop tuning on this single item (three iterations on one example is an overfitting risk). Measure v3 on all 15 dev questions first. Candidate fixes to weigh with that data: (1) date-sorted candidate list for the labeller; (2) rule-derived T from R + dates (a design change, author decision); (3) thinking mode for the labeller (deviates from the proposal).
 
+## Dev pilot v3, all 15 dev questions (EXPLORATORY, manual scoring; see experiments/dev-pilot-v3/analysis.md)
+- Current-state questions (12): C 11, B5 11, B6 9, B1 8, C-pad 9, **NR 12**. Historical (2): all conditions 0. Evolution (1): all except NR correct.
+- C uses about 73% fewer generator input tokens than B5 (544 vs 2013).
+- Intent classification is 15/15 correct. The newest evidence turn is current-fit in 11/12 current questions. Older cumulative-count values are often mislabelled current-fit (4/12) but the generator usually still answers correctly.
+- **Strategic implication:** on current-state questions a newest-wins heuristic (NR) matches or beats C. C's contribution has to be shown on (a) historical/evolution intents, where NR fails by design, and (b) leakage when labels are shown but nothing is removed (B5/B6). Historical labelling is currently the weak spot, and it must be improved on dev before the freeze.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
