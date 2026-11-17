@@ -1,5 +1,7 @@
-"""Prompts v0 (DEV-tunable until the March freeze). Any change must be logged with a version bump."""
-PROMPT_VERSION = "v0"
+"""Prompts (DEV-tunable until the March freeze). Any change must be logged with a version bump.
+v1 (2026-11-17, dev pilot): intent prompt clarifies that past tense alone is not 'historical'
+(dev 6a1eabeb "What was my personal best time...?" was misclassified as historical)."""
+PROMPT_VERSION = "v1"
 
 # ---------------- generator (shared base prompt, all conditions) ----------------
 GEN_SYSTEM = "You are a helpful assistant with access to memories of past conversations with the user."
@@ -49,9 +51,13 @@ def generator_prompt(question, question_date, ev, options=None):
 
 # ---------------- labeler call 1: intent ----------------
 INTENT_PROMPT = """Classify the temporal intent of the user's question.
-- current: asks for the value that holds now (at the question date)
-- historical: asks for the value during a specific past period
-- evolution: asks how something changed over time, or for several values over time
+- current: asks for the value that holds now (at the question date). This includes questions phrased in the past
+  tense about a running or latest state, e.g. "What was my personal best?" or "Where did I go on my most recent trip?".
+- historical: asks for the value during a specific EARLIER period that has since been superseded. It needs an explicit
+  cue such as a past date or period ("in January", "back in May"), or words like "previous", "before", "earlier",
+  "first", "original", "at the start". Past tense alone is NOT enough.
+- evolution: asks how something changed over time, compares earlier and later values, or asks for both
+  (e.g. "How many did I have when I started, and how many now?", "Did I increase or decrease ...?")
 
 Question date: {t}
 Question: {q}

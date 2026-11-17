@@ -70,6 +70,12 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - 14 test rows have no probe: 9 are already historical or evolution KU questions, 4 have no old value, and in 1 the old and new values share a date. The proposal targeted about 40.
 - The probe anchors are explicit dates, so intent classification will likely be easy on the probe. Note this as a construct-validity limit; the 5 natural historical KU questions complement it.
 
+## Dev mini-pilot #1 (Qwen3-8B, Kaggle 2xT4, prompts v0, 2 dev questions)
+- The labeller JSON parsed cleanly (errors []). R was sensible (2 required / 1 supportive / 17 irrelevant).
+- **Stale-evidence leakage is visible in B1.** Both answers used the OLD value (27:12 instead of 25:50; "twice a week" instead of three times).
+- **Intent error.** "What *was* my personal best time…?" was classified *historical* because of the past tense, which makes T 19/20 out-of-period and 1 historical-fit, so C would keep the stale value. This is a concrete instance of the label-error risk. Fixed in prompts v1 (past tense alone ≠ historical; an explicit past-period cue is required).
+- An HTTP 500 from vLLM occurred on the B5 call (20 memories). The cause is pending in the server log.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
