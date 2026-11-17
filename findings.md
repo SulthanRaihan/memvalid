@@ -98,6 +98,15 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - Intent classification is 15/15 correct. The newest evidence turn is current-fit in 11/12 current questions. Older cumulative-count values are often mislabelled current-fit (4/12) but the generator usually still answers correctly.
 - **Strategic implication:** on current-state questions a newest-wins heuristic (NR) matches or beats C. C's contribution has to be shown on (a) historical/evolution intents, where NR fails by design, and (b) leakage when labels are shown but nothing is removed (B5/B6). Historical labelling is currently the weak spot, and it must be improved on dev before the freeze.
 
+## Dev pilot v4 (15 q × 8 cond × 3 seeds; EXPLORATORY; experiments/dev-pilot-v4/analysis.md)
+- **Historical intent fixed:** C answers both historical dev questions correctly (2/2); B5 1/6 runs, B6 0/2, NR 1/2. First evidence for H2, in the case newest-wins heuristics cannot handle.
+- **Leakage:** B5 (labels shown, nothing removed) has 9 stale runs out of 36 on current questions and 4 wrong-period runs on historical ones, against C's 3 and 0. Re-ranking (B6) helps on current questions but not historical ones. **Removal is what fixes the historical cases.**
+- C-pad keeps the historical wins but has more stale current answers than C, so part of C's current-state gain is the shorter context (the reason C-pad exists).
+- Current-state questions: C 10/12, B6 10/12, B5 about 9/12, NR 12/12 (NR fails evolution).
+- C's 2 failures are unrecoverable label errors: 6a1eabeb (inverted T) and 4d6b87c8 (both evidence turns out-of-period, so the generator hallucinates).
+- Tokens: C 407 vs B5 2013 (−80%).
+- The prompts were tuned on these 15 items, so the dev numbers are optimistic. **Proposal: treat v4 as the frozen candidate.**
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?

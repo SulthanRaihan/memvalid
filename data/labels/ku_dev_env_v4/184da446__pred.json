@@ -1,0 +1,107 @@
+{
+ "intent": "current",
+ "labels": {
+  "sharegpt_jjrmfdA_19#1": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "sharegpt_jjrmfdA_19#3": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "answer_e2f4f947_1#0": {
+   "R": "required",
+   "T": "out-of-period"
+  },
+  "answer_e2f4f947_1#8": {
+   "R": "required",
+   "T": "out-of-period"
+  },
+  "bf633415_2#0": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "bf633415_2#2": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "bf633415_2#4": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "bf633415_2#6": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "sharegpt_CcQ9JCK_7#5": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "61ad6074#4": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "67d1de46_2#6": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "ed03c0a0_3#4": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "sharegpt_w7bjHzU_103#1": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "30a3c930#2": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "30a3c930#4": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "30a3c930#6": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "30a3c930#8": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "30a3c930#10": {
+   "R": "irrelevant",
+   "T": "time-irrelevant"
+  },
+  "answer_e2f4f947_2#0": {
+   "R": "required",
+   "T": "current-fit"
+  },
+  "answer_e2f4f947_2#6": {
+   "R": "required",
+   "T": "current-fit"
+  }
+ },
+ "trace": {
+  "calls": [
+   {
+    "text": "{\"intent\": \"current\"}",
+    "prompt_tokens": 272,
+    "completion_tokens": 7,
+    "latency_s": 0.499,
+    "model": "Qwen/Qwen3-8B",
+    "provider": null
+   },
+   {
+    "text": "{\n  \"labels\": [\n    {\"id\": 0, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 1, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 2, \"R\": \"required\", \"T\": \"out-of-period\"},\n    {\"id\": 3, \"R\": \"required\", \"T\": \"out-of-period\"},\n    {\"id\": 4, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 5, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 6, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 7, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 8, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 9, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 10, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 11, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 12, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 13, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 14, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 15, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 16, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 17, \"R\": \"irrelevant\", \"T\": \"time-irrelevant\"},\n    {\"id\": 18, \"R\": \"required\", \"T\": \"current-fit\"},\n    {\"id\": 19, \"R\": \"required\", \"T\": \"current-fit\"}\n  ]\n}",
+    "prompt_tokens": 2132,
+    "completion_tokens": 470,
+    "latency_s": 38.917,
+    "model": "Qwen/Qwen3-8B",
+    "provider": null
+   }
+  ],
+  "errors": []
+ },
+ "prompt_version": "v4"
+}
