@@ -65,6 +65,11 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - At the author's request the LLM filled `old_value_gold` and `intent_gold` (59 values; 5 evolution rows are blank by design; 4 rows have no value). The annotator is recorded as "LLM (Claude); LLM (Claude), author-verified 2026-11-17". The author accepted all 11 flagged suggestions. The thesis must report this procedure.
 - **Data-quality issue `618f13b2` (test):** the LongMemEval timestamps order the evidence turns opposite to the gold answer. Any date-based method (B2, NR, C) is misled here. **Excluded** (design-v2 addendum A1), so test_v2 now has n = 52.
 
+## Historical probe drafts (UNVERIFIED)
+- There are 38 probe drafts, one per current-intent test question with a usable old value. The form is "Back on <date of the earlier evidence turn>, …?", the gold is the author-verified old value, and the wrong-period answer is the later value.
+- 14 test rows have no probe: 9 are already historical or evolution KU questions, 4 have no old value, and in 1 the old and new values share a date. The proposal targeted about 40.
+- The probe anchors are explicit dates, so intent classification will likely be easy on the probe. Note this as a construct-validity limit; the 5 natural historical KU questions complement it.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
