@@ -19,3 +19,8 @@ Retrieval (bge-small, top-20), labels (two LLM calls), Algorithm 1, generator Qw
 
 ## Reporting
 The thesis gets a "Deviations from the proposal" subsection that lists this table.
+
+## Addendum A1 (2026-11-17, before any test run): exclude `618f13b2`
+- **Why:** LongMemEval label noise. Both evidence turns are dated 2023/05/30, but the turn stating "four times" is timestamped 22:16, *after* the "six times" turn at 17:45, while the gold answer is *six*. Every date-based condition (B2, NR, C, D) is penalised by this data error rather than by its method.
+- **Rule:** remove it from `test_v2` (53 → 52) and from the original `test` subset if present. Report it in the thesis as a known label-noise exclusion.
+- Decided by the author on review of the LLM-filled old-value sheet. No model output on test exists at the time of this decision.
