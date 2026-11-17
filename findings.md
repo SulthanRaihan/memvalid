@@ -50,6 +50,9 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - Checked 2026-11-17 (metadata only, nothing downloaded). **PersonaMem-v2** (arXiv 2512.06688): implicit personas, no timestamps mentioned, so it brings no benefit. **PersonaMem-v3** (arXiv 2608.21381, CC-BY-NC): has timestamps (Unix / datetime), but the task is entirely different (omni-platform social media, 31 agentic and rubric task types), so it does not fit a knowledge-update study. Decision: stay with v1 and pseudo-dates.
 - The format is multiple choice, with a user *message* (not a question) and long candidate responses. It is scored by exact letter match, so no judge cost.
 
+## KU question mix (found while preparing the old-value sheet)
+- Not every LongMemEval-KU question is current-state. Some ask for BOTH the old and the new value, e.g. `031748ae` "How many engineers when I started … and now?". These are effectively *evolution* intent. Mentioning the old value is correct there, so they are excluded from the stale-memory rate (annotators write `asks both old and new` in notes). The pilot should check whether the labeller predicts `evolution` for them.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
