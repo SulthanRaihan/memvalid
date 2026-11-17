@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemVALID Progress 003</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--line:#e3e1da;--ok:#2e7d4f;--bad:#b23b3b;--warn:#a5631b;--card:#fff;--bar:#3f6fb5;--bar2:#9aa7b8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ecebe6;--muted:#a09e97;--line:#33342f;--ok:#6cc08e;--bad:#e37b7b;--warn:#e3a55a;--card:#202124;--bar:#7aa5e6;--bar2:#59616d}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#ecebe6;--muted:#a09e97;--line:#33342f;--ok:#6cc08e;--bad:#e37b7b;--warn:#e3a55a;--card:#202124;--bar:#7aa5e6;--bar2:#59616d}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.1rem;margin:30px 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:10px 0}
+.row{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-size:.95rem}
+.track{background:var(--line);border-radius:4px;height:14px}.fill{background:var(--bar);height:14px;border-radius:4px}.fill.alt{background:var(--bar2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+ul{padding-left:20px}code{font-size:.9em}
+.note{color:var(--muted);font-size:.9rem}
+</style></head><body><main>
+<h1>MemVALID: progress report 003</h1>
+<p class="sub">17 Nov 2026 · The first real runs: Qwen3-8B on Kaggle (2×T4), dev only. <b>Scores are the agent's manual reading, for diagnosis</b>; the blind judge comes later.</p>
+
+<h2>Dev pilot v3 · correct answers on current-state questions (n = 12)</h2>
+<div class="card">
+<div class="row"><span>NR newest-required</span><div class="track"><div class="fill alt" style="width:100%"></div></div><span class="num">12/12</span></div>
+<div class="row"><span><b>C MemVALID</b></span><div class="track"><div class="fill" style="width:91.7%"></div></div><span class="num">11/12</span></div>
+<div class="row"><span>B5 labels, all 20</span><div class="track"><div class="fill alt" style="width:91.7%"></div></div><span class="num">11/12</span></div>
+<div class="row"><span>B6 labels + re-rank</span><div class="track"><div class="fill alt" style="width:75%"></div></div><span class="num">9/12</span></div>
+<div class="row"><span>C-pad</span><div class="track"><div class="fill alt" style="width:75%"></div></div><span class="num">9/12</span></div>
+<div class="row"><span>B1 top-5</span><div class="track"><div class="fill alt" style="width:66.7%"></div></div><span class="num">8/12</span></div>
+<p class="note" style="margin-bottom:0">Historical questions (2): 0/2 for every condition. Evolution (1): all conditions correct except NR. Generator input tokens: C 544 vs B5 2013 (about −73%).</p>
+</div>
+
+<h2>What this tells us</h2>
+<ul>
+<li class="ok">C matches B5 at roughly a quarter of the context, and both beat plain top-5 retrieval.</li>
+<li class="ok">Re-ranking without removal (B6) gave the most stale answers (3). This is an early signal for the core thesis claim (C vs B6).</li>
+<li class="warn">A "take the newest" heuristic (NR) is enough for current-state questions, so MemVALID's case must rest on historical and evolution questions.</li>
+<li class="bad">Historical questions fail everywhere: the labeller cannot yet separate the earlier value from the later one.</li>
+</ul>
+
+<h2>Labeller iterations on dev</h2>
+<div class="card"><ul style="margin:0">
+<li><b>v1</b>: past tense ≠ historical (intent is now 15/15 correct)</li>
+<li><b>v2</b>: temporal role based on what supersedes what, not on the question date</li>
+<li><b>v3</b>: T labels restricted by intent; R-slip normalisation in the parser</li>
+<li><b>v4</b> (running now): candidates shown oldest → newest, so "which is newer" becomes a local comparison</li>
+</ul></div>
+
+<h2>Engineering lessons on a T4</h2>
+<p class="note">vLLM 0.11.0 + transformers 4.57.1 (transformers 5 breaks the tokenizer), fp16, tensor-parallel 2, FlexAttention, <code>--enforce-eager</code> (CUDA graphs + expandable segments crashed the allocator), <code>--max-num-seqs 16</code> (the sampler warm-up ran out of memory at 256), FlashInfer sampler off.</p>
+
+<h2>Needs you</h2>
+<ul>
+<li>Run the v4 dev pilot (new Kaggle notebook) and bring back <code>memvalid_outputs.zip</code>.</li>
+<li>Gold R/T for the 300 dev candidates (enables oracle D and label accuracy) · second annotator · DeepSeek key for the judge.</li>
+</ul>
+</main></body></html>
