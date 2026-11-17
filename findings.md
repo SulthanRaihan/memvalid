@@ -87,6 +87,11 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - 5K PB: BOTH evidence turns were labelled historical-fit under `current` intent (past-tense question), so C kept 1 supportive memory and answered "not provided".
 - Fix v3: the T vocabulary is constrained by intent (no historical-fit for current, no current-fit for historical), the example matches the intent, and out-of-set T values are rejected and logged. This is a principled change (labels that are meaningless for the intent are not offered), not a per-item patch. **Still only 2 dev items**, so run all 15 dev before drawing conclusions.
 
+## Dev mini-pilot #4 (prompts v3)
+- The T vocabulary is now always valid for the intent; irrelevant memories are time-irrelevant; yoga: C correct (B1 stale).
+- 5K PB: the T labels of the two evidence turns are INVERTED (23 May 27:12 → current-fit; 30 May 25:50 → out-of-period), so C keeps both and answers 27:12.
+- **Decision:** stop tuning on this single item (three iterations on one example is an overfitting risk). Measure v3 on all 15 dev questions first. Candidate fixes to weigh with that data: (1) date-sorted candidate list for the labeller; (2) rule-derived T from R + dates (a design change, author decision); (3) thinking mode for the labeller (deviates from the proposal).
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?
