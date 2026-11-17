@@ -1,7 +1,10 @@
 """Prompts (DEV-tunable until the March freeze). Any change must be logged with a version bump.
 v1 (2026-11-17, dev pilot): intent prompt clarifies that past tense alone is not 'historical'
-(dev 6a1eabeb "What was my personal best time...?" was misclassified as historical)."""
-PROMPT_VERSION = "v1"
+(dev 6a1eabeb "What was my personal best time...?" was misclassified as historical).
+v2 (2026-11-17, dev pilot): RT prompt makes T supersession-based (a value stays current until a LATER memory
+replaces it; being dated before the question is not out-of-period), irrelevant -> time-irrelevant, one worked example
+(dev 6a1eabeb: newest evidence was labelled out-of-period, old one historical-fit, so C selected nothing)."""
+PROMPT_VERSION = "v2"
 
 # ---------------- generator (shared base prompt, all conditions) ----------------
 GEN_SYSTEM = "You are a helpful assistant with access to memories of past conversations with the user."
@@ -69,11 +72,18 @@ RT_PROMPT = """You label memories for answering a question. The question was ask
 
 For EACH memory give:
 R (relevance): "required" = states a value of what is asked; "supportive" = same topic but no value; "irrelevant" = unrelated.
-T (temporal role relative to the question and intent):
-  "current-fit" = its value still holds at the question date (no later memory replaces it);
-  "historical-fit" = its value held in the past period asked about and was later replaced;
-  "out-of-period" = its value is not valid for the period asked;
-  "time-irrelevant" = contains no time-varying value.
+T (temporal role). First find the memories that state a value of the asked attribute and compare THEIR DATES:
+  A value stays valid from its memory's date until a LATER memory states a different value. All memories are dated
+  before the question; that alone does NOT make them out-of-period.
+  "current-fit" = states the most recent value (no later memory replaces it).
+  "historical-fit" = states a value that was valid in the specific past period the question asks about.
+  "out-of-period" = states a value that is NOT valid for the period the question asks about
+                    (for intent "current": an older value that a later memory replaced).
+  "time-irrelevant" = states no value of the asked attribute (use this for all irrelevant memories).
+Example (intent "current", question "What do I drink in the morning?"): [2023/01/10] "I drink tea every morning"
+-> required, out-of-period; [2023/08/05] "I switched to coffee" -> required, current-fit;
+[2023/05/01] "My cat is called Mochi" -> irrelevant, time-irrelevant.
+With intent "historical" asking about January, the tea memory would be historical-fit and the coffee memory out-of-period.
 
 Question: {q}
 
