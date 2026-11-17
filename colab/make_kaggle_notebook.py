@@ -25,12 +25,13 @@ cells = [
     code("import sys; print(sys.version)\n!pip -q install vllm==0.11.0 transformers==4.57.1\n!pip show vllm | head -2\n"
          "!python -c \"import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda, 'cap', torch.cuda.get_device_capability())\""),
     md("### 4. Start the vLLM server across both T4s (downloads ~16 GB of weights; 5–15 min)"),
-    code("import subprocess, time, urllib.request\n"
+    code("import subprocess, time, urllib.request, os\n"
          "MODEL = 'Qwen/Qwen3-8B'\n"
          "srv = subprocess.Popen(['python','-m','vllm.entrypoints.openai.api_server','--model',MODEL,'--dtype','half',\n"
          "                        '--tensor-parallel-size','2','--max-model-len','16384','--gpu-memory-utilization','0.90',\n"
          "                        '--seed','0','--port','8000'],\n"
-         "                       stdout=open('/kaggle/working/vllm.log','w'), stderr=subprocess.STDOUT)\n"
+         "                       stdout=open('/kaggle/working/vllm.log','w'), stderr=subprocess.STDOUT,\n"
+         "                       env={**os.environ, 'VLLM_USE_FLASHINFER_SAMPLER': '0'})  # T4: FlashInfer sampler unsupported\n"
          "for _ in range(180):\n"
          "    if srv.poll() is not None:\n        print('vLLM server EXITED, log tail:'); print(open('/kaggle/working/vllm.log').read()[-3000:]); break\n"
          "    try:\n        urllib.request.urlopen('http://localhost:8000/v1/models', timeout=2); print('vLLM ready'); break\n"
