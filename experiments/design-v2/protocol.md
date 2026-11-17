@@ -24,3 +24,17 @@ The thesis gets a "Deviations from the proposal" subsection that lists this tabl
 - **Why:** LongMemEval label noise. Both evidence turns are dated 2023/05/30, but the turn stating "four times" is timestamped 22:16, *after* the "six times" turn at 17:45, while the gold answer is *six*. Every date-based condition (B2, NR, C, D) is penalised by this data error rather than by its method.
 - **Rule:** remove it from `test_v2` (53 → 52) and from the original `test` subset if present. Report it in the thesis as a known label-noise exclusion.
 - Decided by the author on review of the LLM-filled old-value sheet. No model output on test exists at the time of this decision.
+
+## Addendum A2 (2026-11-17): PROMPT AND METHOD FREEZE (v4)
+Decided by the author after dev pilot v4 (`experiments/dev-pilot-v4/analysis.md`), to stop tuning on the 15 dev questions.
+Frozen from this commit (git tag `prompts-v4-frozen`):
+- **Prompts v4** (`src/prompts.py`, PROMPT_VERSION = "v4"): the intent prompt (past tense ≠ historical), the R/T prompt with an intent-conditioned T vocabulary and a matching example, and candidates listed oldest → newest to the labeller.
+- **Parser** (`src/labeling.py`): JSON array/fence tolerant; out-of-set T rejected; R "time-irrelevant" → irrelevant; every fallback logged.
+- **Algorithm 1 exactly as in the proposal.** No fallback for an empty selection; `C-fb` is NOT adopted.
+- **Conditions:** B1, B2, B3, B5, B6, C, D (dev only), C-pad, C-noIntent (probe), NR; B4 stays on the cut list.
+- **Model and serving:** Qwen3-8B, temperature 0, non-thinking; vLLM 0.11.0 + transformers 4.57.1, fp16, TP=2, enforce-eager, max-num-seqs 16, FlashInfer sampler off (Kaggle 2×T4).
+- **Seeds 0–2** (presentation shuffle for B1/B3/B5/C-pad only).
+
+Still allowed on dev after the freeze (they measure, they do not change the method): the blind judge, oracle D once gold R/T exist, the judge audit, and error analysis.
+Not allowed: any change to the prompts, parser, selector or conditions. If a change ever becomes unavoidable, it gets a new addendum, a version bump, and it is reported as a deviation.
+Dev results v1–v4 are reported as **development/pilot** results (optimistic by construction); the confirmatory claims come from test_v2 (n = 52), the historical probe and PersonaMem after the FREEZE file is created.

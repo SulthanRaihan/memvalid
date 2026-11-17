@@ -27,6 +27,7 @@ constraints:
     - "Historical-probe gold answers check (second annotator)"
     - "~30% manual check of LLM-judge verdicts"
   freeze_rule: "Prompts/rules tuned on DEV only. TEST sets untouched until freeze (Mar 2027)."
+  method_frozen: "2026-11-17 prompts v4 + Alg.1 as proposed (tag prompts-v4-frozen, addendum A2). No further tuning."
 
 datasets:
   longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 39, test_v2: 52, excluded_shared_history: 4, excluded_label_noise: 1 (618f13b2)}, status: frozen, files: [data/processed/ku_records.jsonl, data/processed/ku_split.json, data/processed/ku_top20.json]}

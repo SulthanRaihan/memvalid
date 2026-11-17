@@ -105,7 +105,7 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - Current-state questions: C 10/12, B6 10/12, B5 about 9/12, NR 12/12 (NR fails evolution).
 - C's 2 failures are unrecoverable label errors: 6a1eabeb (inverted T) and 4d6b87c8 (both evidence turns out-of-period, so the generator hallucinates).
 - Tokens: C 407 vs B5 2013 (−80%).
-- The prompts were tuned on these 15 items, so the dev numbers are optimistic. **Proposal: treat v4 as the frozen candidate.**
+- The prompts were tuned on these 15 items, so the dev numbers are optimistic. **FROZEN 2026-11-17 (addendum A2, tag prompts-v4-frozen).**
 
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
