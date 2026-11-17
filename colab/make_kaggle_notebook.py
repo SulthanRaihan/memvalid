@@ -22,7 +22,7 @@ cells = [
          "shutil.copytree(src_root, '/kaggle/working/MemVALID', dirs_exist_ok=True)\n"
          "%cd /kaggle/working/MemVALID\n!ls data/processed"),
     md("### 3. Install vLLM (a few minutes)"),
-    code("import sys; print(sys.version)\n!pip -q install vllm==0.11.0\n!pip show vllm | head -2\n"
+    code("import sys; print(sys.version)\n!pip -q install vllm==0.11.0 transformers==4.57.1\n!pip show vllm | head -2\n"
          "!python -c \"import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda, 'cap', torch.cuda.get_device_capability())\""),
     md("### 4. Start the vLLM server across both T4s (downloads ~16 GB of weights; 5–15 min)"),
     code("import subprocess, time, urllib.request\n"

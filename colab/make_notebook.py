@@ -17,7 +17,7 @@ cells = [
     code("!nvidia-smi --query-gpu=name,memory.total --format=csv"),
     code("from google.colab import drive\ndrive.mount('/content/drive')\n"
          "%cd /content/drive/MyDrive/MemVALID\n!ls data/processed"),
-    code("# Pin versions and record them in the run log\n!pip -q install vllm==0.11.0\n!pip show vllm | head -2"),
+    code("# Pin versions and record them in the run log\n!pip -q install vllm==0.11.0 transformers==4.57.1\n!pip show vllm | head -2"),
     code("import subprocess, time, urllib.request\n"
          "MODEL = 'Qwen/Qwen3-8B'\n"
          "srv = subprocess.Popen(['python','-m','vllm.entrypoints.openai.api_server','--model',MODEL,'--dtype','auto',\n"
