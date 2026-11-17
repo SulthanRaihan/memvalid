@@ -47,6 +47,7 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 ## PersonaMem notes (M9)
 - The PersonaMem 32k turns have **no timestamps**, so pseudo-dates ("Session k, turn j") are used. The temporal signal is relative order only, which is weaker than in LongMemEval, so expect smaller differences between T labels there.
 - No CSV type matches "acknowledge latest preference". `provide_preference_aligned_recommendations` is used as the proxy (confirmation pending).
+- Checked 2026-11-17 (metadata only, nothing downloaded). **PersonaMem-v2** (arXiv 2512.06688): implicit personas, no timestamps mentioned, so it brings no benefit. **PersonaMem-v3** (arXiv 2608.21381, CC-BY-NC): has timestamps (Unix / datetime), but the task is entirely different (omni-platform social media, 31 agentic and rubric task types), so it does not fit a knowledge-update study. Decision: stay with v1 and pseudo-dates.
 - The format is multiple choice, with a user *message* (not a question) and long candidate responses. It is scored by exact letter match, so no judge cost.
 
 ## Open Questions
