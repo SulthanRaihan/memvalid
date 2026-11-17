@@ -1,6 +1,6 @@
 """Condition router (proposal Table 2). Every condition shares retrieval, dates, generator, base prompt;
 only the evidence that reaches the generator differs."""
-from .selector import parse_date, rerank_only, select
+from .selector import date_key, rerank_only, select
 
 CONDITIONS = ("B1", "B2", "B3", "B4", "B5", "B6", "C", "D", "C-pad", "C-noIntent", "NR")  # last 3: design-v2
 
@@ -48,7 +48,8 @@ def _build(cond, record, top20_mids, pred, gold, intent, full_history, pred_curr
     elif cond == "B2":
         # recency re-ranking of the top-20, keep 5. DECISION: newest session first, ties by retrieval rank
         # (proposal does not define the recency formula) -> pending author confirmation.
-        ev = sorted(cands, key=lambda m: (-parse_date(m["date"]).timestamp(), m["rank"]))[:5]
+        by_rank = sorted(cands, key=lambda m: m["rank"])
+        ev = sorted(by_rank, key=lambda m: date_key(m["date"]), reverse=True)[:5]  # stable: ties keep rank order
     elif cond == "B3":
         ev, out["temporal_instruction"] = cands, True
     elif cond == "B4":
@@ -75,7 +76,7 @@ def _build(cond, record, top20_mids, pred, gold, intent, full_history, pred_curr
     elif cond == "NR":
         lab = attach_labels(cands, pred)
         req = [m for m in lab if m["R"] == "required"]
-        ev = [max(req, key=lambda m: (parse_date(m["date"]), -m["rank"]))] if req else lab[:1]
+        ev = [max(req, key=lambda m: (date_key(m["date"]), -m["rank"]))] if req else lab[:1]
         out["show_labels"], out["fallback"] = True, not req
     else:
         raise ValueError(cond)

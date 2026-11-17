@@ -31,7 +31,7 @@ constraints:
 datasets:
   longmemeval_ku: {role: "current state (main)", n_total: 78, n_no_abstention: 72, split: {dev: 15, test: 40, reserve: 13, excluded: 4}, status: frozen, files: [data/processed/ku_records.jsonl, data/processed/ku_split.json, data/processed/ku_top20.json]}
   historical_probe: {role: "past state", n: 40, source: "derived from the 40 frozen LongMemEval-KU test records", status: not_started, note: "agent may only DRAFT questions; gold old-value + second-annotator check are human"}
-  personamem_subset: {role: "evolution / transfer", n: 80, mix: {full_evolution: 30, latest_preference: 25, revisit_reasons: 15, shared_facts: 10}, history: 32k, conditions: [B1, B3, B5, B6, C], status: not_downloaded}
+  personamem_subset: {role: "evolution / transfer (TEST-only)", n: 80, mix: {track_full_preference_evolution: 30, provide_preference_aligned_recommendations: 25, recalling_the_reasons_behind_previous_updates: 15, recall_user_shared_facts: 10}, history: 32k, conditions: [B1, B3, B5, B6, C], status: built, files: [data/processed/personamem_subset.json, data/processed/personamem_records.jsonl, data/processed/personamem_top20.json], note: "no dates in data -> ordinal pseudo-dates Session k, turn j; MC exact-match scoring (src/score_mc.py)"}
 
 conditions:
   B1: "Semantic top-5"
@@ -91,7 +91,7 @@ milestones:
   - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: done, result: "colab/memvalid_dev_pilot.ipynb (dev only; L4/A100; vllm==0.9.2 pinned, may need bump). Not yet executed - needs Colab Pro."}
   - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: done, result: "src/judge.py: LongMemEval KU/default prompts verbatim, blind+shuffled, stale/wrong-period prompt j1; audit sampler (30% stratified, verdicts hidden). Mock-tested; real run needs key + JUDGE_MODEL id."}
   - {id: M8, name: "Dev pilot B1-B6, C, D", status: pending}
-  - {id: M9, name: "PersonaMem subset selection + audit", status: pending}
+  - {id: M9, name: "PersonaMem subset selection + audit", status: done, result: "80 items, 9-18 contexts per type, mean 88.7 user-turn memories, top-20 cached; MC prompt + scorer; guarded as test-only"}
 
 outer_loop:
   cycle: 0
@@ -106,6 +106,7 @@ blocked_on_human:
   - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
   - "COMPUTE PLATFORM: ModelScope Notebook chosen (user logged in 2026-11-17). Upload memvalid_upload.zip and run colab/memvalid_dev_pilot_modelscope.ipynb (A10, bf16). Needs Alibaba Cloud binding for free GPU."
   - "Create phone-verified Kaggle account; upload AIResearch as private Kaggle Dataset 'memvalid' (incl. data/processed/ku_records.jsonl); run colab/memvalid_dev_pilot_kaggle.ipynb (GPU T4 x2, Internet on)"
+  - "CONFIRM PersonaMem decisions: (1) ordinal pseudo-dates since data has no timestamps; (2) provide_preference_aligned_recommendations as proxy for 'acknowledge latest preference' (no exact type in CSV)"
   - "DeepSeek account + key in Kaggle Secrets; fill JUDGE_MODEL id"
   - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"
   - "FILL annotations/old_value_sheet.csv (68 rows: old_value_gold) - needed for stale-memory rate"

@@ -44,6 +44,11 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - Proposal citation typo: THEANINE DOI should read 2025.naacl-long.435. HiCoMER is still unverified.
 - ConvMemory v3 "demote" is close to B6. Check whether it already compares demote with drop.
 
+## PersonaMem notes (M9)
+- The PersonaMem 32k turns have **no timestamps**, so pseudo-dates ("Session k, turn j") are used. The temporal signal is relative order only, which is weaker than in LongMemEval, so expect smaller differences between T labels there.
+- No CSV type matches "acknowledge latest preference". `provide_preference_aligned_recommendations` is used as the proxy (confirmation pending).
+- The format is multiple choice, with a user *message* (not a question) and long candidate responses. It is scored by exact letter match, so no judge cost.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?

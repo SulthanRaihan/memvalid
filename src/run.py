@@ -66,6 +66,10 @@ def load_items(dataset, split):
         return [(r, top20[r["question_id"]]) for r in load_jsonl() if r["question_id"] in ids]
     if dataset == "probe":
         return load_probe()
+    if dataset == "personamem":
+        from .personamem import load_records
+        top20 = json.loads((PROC / "personamem_top20.json").read_text(encoding="utf-8"))
+        return [(r, top20[r["question_id"]]) for r in load_records()]
     raise ValueError(dataset)
 
 
@@ -120,7 +124,7 @@ def get_labels(chat, rec, top20, mode, cache_dir):
 # ---------------- main ----------------
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", choices=["ku", "probe"], default="ku")
+    ap.add_argument("--dataset", choices=["ku", "probe", "personamem"], default="ku")
     ap.add_argument("--split", default="dev")
     ap.add_argument("--conds", nargs="+", default=["B1", "B2", "B3", "B5", "B6", "C"])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
@@ -129,7 +133,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="only the first N questions (smoke tests)")
     a = ap.parse_args(argv)
 
-    is_test = a.dataset == "probe" or a.split in TEST_SPLITS
+    is_test = a.dataset in ("probe", "personamem") or a.split in TEST_SPLITS  # PersonaMem is test-only (transfer)
     if is_test and a.backend in ("mock", "local"):
         sys.exit("Mock/local smoke runs are DEV-only.")
     if is_test and not FREEZE.exists():
@@ -171,7 +175,7 @@ def main(argv=None):
                         kw.update(gold=gold[rec["question_id"]], intent="current")  # KU dev questions are current-state
                     ev = build_evidence(cond, rec, top20, shuffle_seed=seed, **kw)
                     t0 = time.time()
-                    r = chat(generator_prompt(rec["question"], rec["question_date"], ev))
+                    r = chat(generator_prompt(rec["question"], rec["question_date"], ev, options=rec.get("options")))
                     fo.write(json.dumps({
                         "question_id": rec["question_id"], "condition": cond, "seed": seed, "effective_seed": ev["shuffle_seed"],
                         "question": rec["question"], "gold_answer": rec["answer"],

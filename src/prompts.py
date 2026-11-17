@@ -21,8 +21,18 @@ def render_memory(m, show_labels):
     return f"[{m['date']}]{tag} {m['text']}"
 
 
-def generator_prompt(question, question_date, ev):
-    """ev = output of conditions.build_evidence."""
+MC_INSTRUCTION = ("Above are the user's latest message and candidate responses. Choose the response that best fits "
+                  "this user given the memories. Reply with the option letter only, e.g. (a).")
+
+
+def generator_prompt(question, question_date, ev, options=None):
+    """ev = output of conditions.build_evidence. options: list of strings for multiple-choice sets (PersonaMem)."""
+    if options:
+        msgs = generator_prompt(question, question_date, ev)
+        body = msgs[1]["content"].rsplit("Current date:", 1)[0]
+        msgs[1]["content"] = (body + f"Current position in the conversation: {question_date}\n"
+                              f"User message: {question}\n\n" + "\n".join(options) + "\n\n" + MC_INSTRUCTION)
+        return msgs
     parts = []
     if ev.get("full_context") is not None:
         parts.append("Conversation history:\n" + ev["full_context"])

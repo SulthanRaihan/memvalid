@@ -25,9 +25,17 @@ def parse_date(s):
     return datetime.strptime(s.split(" (")[0] + " " + s.split(") ")[-1], "%Y/%m/%d %H:%M")
 
 
+def date_key(s):
+    """Sortable key for a memory date: LongMemEval calendar dates, or PersonaMem pseudo-dates 'Session k, turn j'."""
+    if s.startswith("Session "):
+        k, j = s[len("Session "):].split(", turn ")
+        return (0, int(k), int(j))
+    return (1, parse_date(s).timestamp(), 0)
+
+
 def _date_key(m):
-    # same session date -> retrieval rank as stable tie-break; turn index is in mid "sid#ti"
-    return (parse_date(m["date"]), m["mid"].split("#")[0], int(m["mid"].split("#")[-1]))
+    # same session date -> session id, then turn index from mid "sid#ti"
+    return (date_key(m["date"]), m["mid"].split("#")[0], int(m["mid"].split("#")[-1]))
 
 
 def rank_by_label(cands):
