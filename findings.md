@@ -74,7 +74,13 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - The labeller JSON parsed cleanly (errors []). R was sensible (2 required / 1 supportive / 17 irrelevant).
 - **Stale-evidence leakage is visible in B1.** Both answers used the OLD value (27:12 instead of 25:50; "twice a week" instead of three times).
 - **Intent error.** "What *was* my personal best time…?" was classified *historical* because of the past tense, which makes T 19/20 out-of-period and 1 historical-fit, so C would keep the stale value. This is a concrete instance of the label-error risk. Fixed in prompts v1 (past tense alone ≠ historical; an explicit past-period cue is required).
-- An HTTP 500 from vLLM occurred on the B5 call (20 memories). The cause is pending in the server log.
+- The HTTP 500 came from a vLLM crash (expandable_segments + CUDA graphs). Fixed with --enforce-eager.
+
+## Dev mini-pilot #2 (prompts v1, same 2 dev questions)
+- The v1 intent fix works: both questions are now `current`.
+- 945e3d21 (yoga): B1 stale (twice), B5 correct, C correct with 5 memories.
+- 6a1eabeb (5K PB): B1 stale (27:12), **B5 stale even though the labels were shown** (stale-evidence leakage confirmed), and **C empty**. T labels were 19/20 out-of-period, so rule 2 removed everything ("selection failure") and the generator abstained.
+- **Lesson.** T labelling under `current` intent is too aggressive on this item, and removal makes the error unrecoverable (the asymmetric risk). Inspect the per-memory labels before changing the RT prompt (v2). A fallback for an empty selection would be a design change (Alg. 1 only logs it), so if one is considered, decide it on dev and pre-register it.
 
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
