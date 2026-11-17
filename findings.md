@@ -82,6 +82,11 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - 6a1eabeb (5K PB): B1 stale (27:12), **B5 stale even though the labels were shown** (stale-evidence leakage confirmed), and **C empty**. T labels were 19/20 out-of-period, so rule 2 removed everything ("selection failure") and the generator abstained.
 - **Lesson.** T labelling under `current` intent is too aggressive on this item, and removal makes the error unrecoverable (the asymmetric risk). Inspect the per-memory labels before changing the RT prompt (v2). A fallback for an empty selection would be a design change (Alg. 1 only logs it), so if one is considered, decide it on dev and pre-register it.
 
+## Dev mini-pilot #3 (prompts v2)
+- Irrelevant memories are now time-irrelevant, and R stays correct. Yoga: C correct.
+- 5K PB: BOTH evidence turns were labelled historical-fit under `current` intent (past-tense question), so C kept 1 supportive memory and answered "not provided".
+- Fix v3: the T vocabulary is constrained by intent (no historical-fit for current, no current-fit for historical), the example matches the intent, and out-of-set T values are rejected and logged. This is a principled change (labels that are meaningless for the intent are not offered), not a per-item patch. **Still only 2 dev items**, so run all 15 dev before drawing conclusions.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?

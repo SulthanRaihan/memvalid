@@ -3,8 +3,35 @@ v1 (2026-11-17, dev pilot): intent prompt clarifies that past tense alone is not
 (dev 6a1eabeb "What was my personal best time...?" was misclassified as historical).
 v2 (2026-11-17, dev pilot): RT prompt makes T supersession-based (a value stays current until a LATER memory
 replaces it; being dated before the question is not out-of-period), irrelevant -> time-irrelevant, one worked example
-(dev 6a1eabeb: newest evidence was labelled out-of-period, old one historical-fit, so C selected nothing)."""
-PROMPT_VERSION = "v2"
+(dev 6a1eabeb: newest evidence was labelled out-of-period, old one historical-fit, so C selected nothing).
+v3 (2026-11-17, dev pilot): the T vocabulary offered to the labeller depends on the intent (historical-fit only for
+historical/evolution, current-fit only for current/evolution); the worked example matches the intent; the parser
+rejects T values outside the intent's set (logged). (dev 6a1eabeb under v2: both evidence turns -> historical-fit.)"""
+PROMPT_VERSION = "v3"
+
+ALLOWED_T = {
+    "current": ("current-fit", "out-of-period", "time-irrelevant"),
+    "historical": ("historical-fit", "out-of-period", "time-irrelevant"),
+    "evolution": ("current-fit", "historical-fit", "out-of-period", "time-irrelevant"),
+}
+T_DEFS = {
+    "current-fit": '"current-fit" = states the most recent value (no later memory replaces it).',
+    "historical-fit": '"historical-fit" = states a value that was valid in the specific past period the question asks about.',
+    "out-of-period": ('"out-of-period" = states a value that is NOT valid for the period the question asks about'
+                      ' (for a question about now: an older value that a later memory replaced).'),
+    "time-irrelevant": '"time-irrelevant" = states no value of the asked attribute (use this for all irrelevant memories).',
+}
+T_EXAMPLE = {
+    "current": ('Example (question "What do I drink in the morning?"): [2023/01/10] "I drink tea every morning" -> required, '
+                'out-of-period; [2023/08/05] "I switched to coffee" -> required, current-fit; [2023/05/01] "My cat is called '
+                'Mochi" -> irrelevant, time-irrelevant.'),
+    "historical": ('Example (question "What did I drink in the morning back in January?"): [2023/01/10] "I drink tea every '
+                   'morning" -> required, historical-fit; [2023/08/05] "I switched to coffee" -> required, out-of-period; '
+                   '[2023/05/01] "My cat is called Mochi" -> irrelevant, time-irrelevant.'),
+    "evolution": ('Example (question "How has my morning drink changed?"): [2023/01/10] "I drink tea every morning" -> '
+                  'required, historical-fit; [2023/08/05] "I switched to coffee" -> required, current-fit; [2023/05/01] '
+                  '"My cat is called Mochi" -> irrelevant, time-irrelevant.'),
+}
 
 # ---------------- generator (shared base prompt, all conditions) ----------------
 GEN_SYSTEM = "You are a helpful assistant with access to memories of past conversations with the user."
@@ -75,15 +102,9 @@ R (relevance): "required" = states a value of what is asked; "supportive" = same
 T (temporal role). First find the memories that state a value of the asked attribute and compare THEIR DATES:
   A value stays valid from its memory's date until a LATER memory states a different value. All memories are dated
   before the question; that alone does NOT make them out-of-period.
-  "current-fit" = states the most recent value (no later memory replaces it).
-  "historical-fit" = states a value that was valid in the specific past period the question asks about.
-  "out-of-period" = states a value that is NOT valid for the period the question asks about
-                    (for intent "current": an older value that a later memory replaced).
-  "time-irrelevant" = states no value of the asked attribute (use this for all irrelevant memories).
-Example (intent "current", question "What do I drink in the morning?"): [2023/01/10] "I drink tea every morning"
--> required, out-of-period; [2023/08/05] "I switched to coffee" -> required, current-fit;
-[2023/05/01] "My cat is called Mochi" -> irrelevant, time-irrelevant.
-With intent "historical" asking about January, the tea memory would be historical-fit and the coffee memory out-of-period.
+  For this question use ONLY these T values:
+{t_defs}
+{example}
 
 Question: {q}
 
@@ -99,4 +120,6 @@ def intent_messages(q, t):
 
 def rt_messages(q, t, intent, cands):
     mems = "\n".join(f"id={i} [{m['date']}] {m['text']}" for i, m in enumerate(cands))
-    return [{"role": "user", "content": RT_PROMPT.format(q=q, t=t, intent=intent, mems=mems)}]
+    t_defs = "\n".join("  " + T_DEFS[v] for v in ALLOWED_T[intent])
+    return [{"role": "user", "content": RT_PROMPT.format(q=q, t=t, intent=intent, mems=mems,
+                                                         t_defs=t_defs, example=T_EXAMPLE[intent])}]

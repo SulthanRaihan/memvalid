@@ -2,7 +2,7 @@
 import json
 import re
 
-from .prompts import intent_messages, rt_messages
+from .prompts import ALLOWED_T, intent_messages, rt_messages
 from .selector import INTENTS, R_VALUES, T_VALUES
 
 FALLBACK = {"R": "supportive", "T": "time-irrelevant"}  # keeps a memory under every intent; logged as parse failure
@@ -30,12 +30,13 @@ def parse_intent(text):
     return "current", "intent_parse_failure"
 
 
-def parse_rt(text, n):
+def parse_rt(text, n, allowed_t=T_VALUES):
+    """allowed_t: T values valid for the question's intent (v3); others count as missing and are logged."""
     errors, labels = [], {}
     try:
         for e in _json(text).get("labels", []):
             i = int(e.get("id", -1))
-            if 0 <= i < n and e.get("R") in R_VALUES and e.get("T") in T_VALUES:
+            if 0 <= i < n and e.get("R") in R_VALUES and e.get("T") in allowed_t:
                 labels[i] = {"R": e["R"], "T": e["T"]}
     except Exception as ex:
         errors.append(f"rt_parse_failure:{type(ex).__name__}")
@@ -56,6 +57,6 @@ def label(chat, question, qdate, cands, intent=None):
             trace["errors"].append(err)
     r = chat(rt_messages(question, qdate, intent, cands))
     trace["calls"].append(r)
-    labs, errs = parse_rt(r["text"], len(cands))
+    labs, errs = parse_rt(r["text"], len(cands), ALLOWED_T[intent])
     trace["errors"] += errs
     return intent, {m["mid"]: l for m, l in zip(cands, labs)}, trace
