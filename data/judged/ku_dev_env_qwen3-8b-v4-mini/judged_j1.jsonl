@@ -1,0 +1,6 @@
+{"question_id": "6a1eabeb", "condition": "C", "seed": 0, "correct": 0, "correct_raw": "no", "judge_model": "deepseek-v4-pro", "judge_prompt_version": "j1", "stale": 1, "outdated_raw": "yes"}
+{"question_id": "6a1eabeb", "condition": "B5", "seed": 0, "correct": 0, "correct_raw": "no", "judge_model": "deepseek-v4-pro", "judge_prompt_version": "j1", "stale": 1, "outdated_raw": "yes"}
+{"question_id": "945e3d21", "condition": "B1", "seed": 0, "correct": 0, "correct_raw": "no", "judge_model": "deepseek-v4-pro", "judge_prompt_version": "j1", "stale": 1, "outdated_raw": "yes"}
+{"question_id": "6a1eabeb", "condition": "B1", "seed": 0, "correct": 0, "correct_raw": "no", "judge_model": "deepseek-v4-pro", "judge_prompt_version": "j1", "stale": 1, "outdated_raw": "yes"}
+{"question_id": "945e3d21", "condition": "C", "seed": 0, "correct": 1, "correct_raw": "yes", "judge_model": "deepseek-v4-pro", "judge_prompt_version": "j1", "stale": 0, "outdated_raw": "no"}
+{"question_id": "945e3d21", "condition": "B5", "seed": 0, "correct": 1, "correct_raw": "yes", "judge_model": "deepseek-v4-pro", "judge_prompt_version": "j1", "stale": 0, "outdated_raw": "no"}
