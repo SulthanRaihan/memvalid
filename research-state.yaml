@@ -15,7 +15,7 @@ constraints:
   training_free: true                 # no LLM is fine-tuned
   retriever: "BAAI/bge-small-en-v1.5 (one user turn per unit, query prefix, 512 tok)"
   generator_and_labeler: "Qwen3-8B, non-thinking, temperature 0 (final choice fixed after dev pilot)"
-  judge: "DeepSeek-V4-Pro with LongMemEval judge prompt; ~30% hand-checked"
+  judge: "deepseek-v4-pro (DeepSeek-V4-Pro-0813), non-thinking, LongMemEval judge prompt; ~30% hand-checked"
   sensitivity_generator: "DeepSeek-V4.1-Flash on B5/B6/C, LongMemEval test, all answers hand-checked"
   compute: "Local: GTX 1650 4GB (retrieval/CPU only, tiny-model smoke tests). Generation: DECIDED 2026-11-17 = Kaggle 2x T4, vLLM, Qwen3-8B fp16 (TP=2) for ALL pilot and final runs; OpenRouter not used (code path kept, unused). Deviation to report: fp16 instead of bf16, Kaggle instead of Colab."
   api_budget_usd: 50
@@ -85,7 +85,7 @@ milestones:
   - {id: M2, name: "Freeze history-disjoint dev/test split (~15/~40)", status: done, result: "dev15/test40/reserve13, 4 excluded; rule needs author confirmation"}
   - {id: M3, name: "Pipeline skeleton: loader, bge index, logging, condition router B1-B6/C/D", status: done, result: "src/selector.py, conditions.py, prompts.py (v0), llm.py, labeling.py; 8 unit tests pass. Run-loop + judge harness still to write (needs model endpoint to test)."}
   - {id: M3b, name: "Design-v2 (approved 2026-11-17): C-pad, C-noIntent, NR, shuffled-order runs; test_v2=53", status: done}
-  - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: done, result: "guideline DRAFT v0.1 + 300-row sheet; awaiting human"}
+  - {id: M4, name: "R/T annotation guideline + annotation sheet for human (dev candidates)", status: done, result: "guideline DRAFT v0.2 + 300-row sheet + annotator-2 sample (100 rows) + annotate_rt.html + rt_agreement.py; awaiting human labels"}
   - {id: M5, name: "Historical-probe + old-value sheets for human", status: done, result: "probe sheet 53 rows (51 feasible), old-value sheet 68 rows; agent does not write gold"}
   - {id: M5b, name: "Run-loop src/run.py (conditions x seeds, label cache, per-answer trace logs)", status: done, result: "freeze guard (test needs data/processed/FREEZE), D dev-only + needs full gold, B4 blocked, mock backend dev-only; dry run 9 conds x 2 seeds on dev OK"}
   - {id: M5c, name: "Stats src/stats.py (paired bootstrap CI, McNemar exact)", status: done, result: "self-test passes"}
@@ -99,19 +99,14 @@ outer_loop:
   last_direction: null
   last_reflection: ""
 
-blocked_on_human:
-  - "Confirm split rule: 'share a history' = share any answer_session_id (excluded 07741c44/45, 89941a93/94)"
-  - "Review annotations/RT_guideline.md (DRAFT v0.1)"
-  - "Confirm B6 definition: proposal Table 2 says 'valid ones first' and '<=5', Alg.1 note says 'rule 3 on all 20, nothing removed'. Implemented: valid (rules 1-2) first in rule-3 order, then the rest; 20 shown."
-  - "Confirm B2 recency formula: implemented newest session first among top-20, ties by retrieval rank, keep 5."
-  - "Confirm historical probe is written for the 40 TEST records (proposal: ~40, test only)."
+blocked_on_human:   # see STATUS.md (source of truth since 2026-12-01)
+  - "APPROVE annotations/RT_guideline.md v0.2 (4 changes listed at its top)"
   - "COMPUTE PLATFORM: Kaggle works (2026-11-17). Upload memvalid_upload.zip as private Kaggle Dataset, run colab/memvalid_dev_pilot_kaggle.ipynb up to cell 6 (mini pilot), send output."
   - "Create phone-verified Kaggle account; upload AIResearch as private Kaggle Dataset 'memvalid' (incl. data/processed/ku_records.jsonl); run colab/memvalid_dev_pilot_kaggle.ipynb (GPU T4 x2, Internet on)"
-  - "CONFIRM PersonaMem decisions: (1) ordinal pseudo-dates since data has no timestamps; (2) provide_preference_aligned_recommendations as proxy for 'acknowledge latest preference' (no exact type in CSV)"
-  - "DeepSeek account + key in Kaggle Secrets; fill JUDGE_MODEL id"
-  - "Discuss design-v2 deviations with supervisor (experiments/design-v2/protocol.md)"
+  - "Set DEEPSEEK_API_KEY yourself; JUDGE_MODEL=deepseek-v4-pro; confirm P7 (non-thinking judge)"
   - "VERIFY historical probe drafts (38 rows, *_SUGGESTED_UNVERIFIED in annotations/historical_probe_sheet.csv): copy to probe_question/probe_gold_answer/probe_time_anchor, then a SECOND ANNOTATOR fills checked_by_2nd_annotator (required by proposal; probe loader refuses rows without it)"
-  - "FILL annotations/dev_candidates_for_annotation.csv (300 rows R_gold/T_gold) after finalising RT_guideline"
+  - "FILL annotations/dev_candidates_for_annotation.csv (300 rows R_gold/T_gold) with annotations/annotate_rt.html after approving guideline v0.2"
+  - "SECOND ANNOTATOR labels annotations/dev_candidates_annotator2.csv (5 questions, 100 rows) blind; then python annotations/rt_agreement.py"
   - "Later (M6/M7): Colab Pro access for vLLM Qwen3-8B; DeepSeek API key set as env var DEEPSEEK_API_KEY (user enters it, not the agent)"
 
 workspace:

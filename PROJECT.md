@@ -1,0 +1,69 @@
+# PROJECT.md — what we are researching
+
+**MemVALID: Validity-Aware Labeling for Intent-Driven Memory Selection in Conversational Agents.**
+Master's thesis, Sulthan Syafiq Raihan, Nanjing Xiaozhuang University. Supervisor: 倪震. Nov 2026 – May 2027.
+
+## Question
+When the same validity labels (relevance R, temporal role T) are already shown to the generator, does **removing** invalid memories with intent-driven rules improve answers beyond the labels alone (C vs B5, primary) or beyond re-ranking (C vs B6)?
+
+- **RQ1 (removal).** C vs B5, C vs B6; label-error cost C vs D; supporting C vs B3.
+- **RQ2 (intent).** Does the effect hold for historical and evolution questions?
+- **RQ3 (cost).** Tokens, latency and API cost of the selection layer.
+
+**Hypotheses**
+- **H1.** On current-state questions, C has a lower stale-memory rate than B5 and B6, with equal or higher correctness.
+- **H2.** On historical questions, C is not worse than B5.
+- **H3.** C uses fewer generator input tokens than B3, B5 and B6; the labelling calls add latency.
+
+**Not claimed:** improving the LLM, being the first validity-aware system, or beating TEM, TSM, Chronos or RaMem. A null result is acceptable.
+
+## Method (training-free)
+Retrieve the top-20 user turns (bge-small-en-v1.5) → label intent, R and T with frozen Qwen3-8B → select at most 5 memories with Algorithm 1 (deterministic) → generate. Details: `README.md`, `paper/ch3_research_design.md`.
+
+## Fixed rules
+| What | Where | Fixed since |
+|---|---|---|
+| Dev/test split (dev 15, test_v2 52, original test 39) | `data/processed/ku_split.json` | 2026-11-16, A1 2026-11-17 |
+| Design deviations from the proposal | `experiments/design-v2/protocol.md` | 2026-11-17 |
+| Prompts v4, parser, Algorithm 1, conditions, serving config | tag `prompts-v4-frozen` (addendum A2) | 2026-11-17 |
+| Test lock | `src/run.py` refuses test splits until `data/processed/FREEZE` exists | — |
+| Judge prompts (LongMemEval, verbatim) | `src/judge.py` | — |
+
+## Data
+| Set | Role | Size | State |
+|---|---|---|---|
+| LongMemEval-S knowledge-update | current / historical / evolution | dev 15, test_v2 52 | split frozen |
+| Historical probe | past state, derived from test records | 38 drafts | needs author + 2nd annotator |
+| PersonaMem 32k subset | evolution / transfer, test only | 80 | built |
+
+Raw datasets are not in git. `data/processed/ku_records.jsonl` and `personamem_records.jsonl` are rebuilt from the original sources (`src/data.py`, `src/personamem.py`).
+
+## Metrics
+Judge correctness (blind LLM judge, 30% audited by hand), stale-memory rate (current questions), wrong-period rate (historical), evidence retention and Recall@5/nDCG@5, tokens, latency, API cost. Paired bootstrap 95% CI and McNemar exact.
+
+## Research artifacts by stage
+| Stage | Saved artifacts |
+|---|---|
+| 01 Question and literature | proposal (outside repo), `literature/survey.md`, this file |
+| 02 Protocol and implementation | `experiments/*/protocol.md`, `src/`, `annotations/` (guideline, sheets), `colab/` |
+| 03 Observed results | `data/runs/`, `data/labels/`, `experiments/*/analysis.md`, ledger in `STATUS.md` |
+| 04 Supported manuscript claims | `findings.md` (each claim with its evidence path), `paper/` |
+
+## Decision record
+Approved decisions only. Proposed ones wait in `STATUS.md` until the weekly review.
+
+| # | Date | Decision | Reason | Approved by |
+|---|---|---|---|---|
+| 1 | 2026-11-17 | Design-v2: C-pad, C-noIntent, NR, test 53, shuffled seeds, McNemar, B4 to cut list | Confounds and power | author |
+| 2 | 2026-11-17 | A1: exclude 618f13b2 (test_v2 = 52) | LongMemEval timestamp label noise | author |
+| 3 | 2026-11-17 | A2: method freeze, prompts v4, no C-fb | Stop tuning on 15 dev items | author |
+| 4 | 2026-11-17 | Generation on Kaggle 2×T4, fp16 | Available compute; report as deviation | author |
+| 5 | 2026-12-01 (recorded) | Supervisor delegated design decisions to the author, with weekly recording and review | Supervision note | supervisor |
+| 6 | 2026-12-01 | Supervision: no objections to the current design (design-v2, A1, A2); continue as planned | Supervision outcome | supervisor |
+| 7 | 2026-12-01 | P1: split rule as implemented (records sharing any `answer_session_id` excluded from both splits) | Split already frozen and used by every run | author (on recommendation) |
+| 8 | 2026-12-01 | P3: B2 = newest session first among the top-20, ties by retrieval rank, keep 5 | Simplest recency rule; used in the dev pilots | author (on recommendation) |
+| 9 | 2026-12-01 | P4: three runs = seed 0 (retrieval order, primary) + seeds 1, 2 (shuffled presentation); addendum A3 | Resolves d2 vs A2; matches the code and dev v4 | author (on recommendation) |
+| 11 | 2026-12-01 | P2: B6 = all 20 labelled candidates, valid ones first (rule-3 order), nothing removed. The proposal's Table 2 entry "≤5" for B6 is an erratum, corrected in the thesis | Keeps C vs B6 a clean test of removal vs re-ranking (RQ1); matches the Algorithm 1 note and the frozen code | author |
+| 12 | 2026-12-01 | P6: PersonaMem keeps ordinal pseudo-dates and `provide_preference_aligned_recommendations` as the proxy for "acknowledge the latest preference"; both reported as limitations | Keeps the 80-item subset and the RQ2 evidence as planned | author |
+| 13 | 2026-12-01 | P7: the judge `deepseek-v4-pro` (DeepSeek-V4-Pro-0813) runs in non-thinking mode, temperature 0, max 10 tokens | The proposal names the judge model and the LongMemEval prompt but not the mode; DeepSeek's default thinking mode would empty the 10-token verdicts. A specification within the proposal, not a deviation | author |
+| 10 | 2026-12-01 | P5: the historical probe uses the test_v2 records (38 feasible drafts) | Probe must come from test records; close to the proposal's ~40 | author (on recommendation) |
