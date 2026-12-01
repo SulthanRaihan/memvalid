@@ -38,3 +38,8 @@ Frozen from this commit (git tag `prompts-v4-frozen`):
 Still allowed on dev after the freeze (they measure, they do not change the method): the blind judge, oracle D once gold R/T exist, the judge audit, and error analysis.
 Not allowed: any change to the prompts, parser, selector or conditions. If a change ever becomes unavoidable, it gets a new addendum, a version bump, and it is reported as a deviation.
 Dev results v1–v4 are reported as **development/pilot** results (optimistic by construction); the confirmatory claims come from test_v2 (n = 52), the historical probe and PersonaMem after the FREEZE file is created.
+
+## Addendum A3 (2026-12-01): seeds, clarification only
+- **Why:** d2 says the three runs use "seeds 1–3" with run 0 as the primary result, while A2 says "seeds 0–2". The two texts disagree; the code and dev pilot v4 follow A2.
+- **Rule:** the three runs per condition are seed 0 = retrieval order (the primary result) and seeds 1 and 2 = presentation order shuffled (B1, B3, B5, C-pad only; other conditions repeat seed 0's evidence). Across-seed variance is reported for the shuffled conditions only.
+- **No code change.** This is `src/conditions.py` as frozen under A2. Decided by the author on the agent's recommendation (decision 9 in `PROJECT.md`). No test output exists at the time of this decision.
