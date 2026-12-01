@@ -5,10 +5,11 @@
   - Retrieval audit (all@20 72/72, all@5 55/72): `experiments/m1-retrieval-audit/results/summary.json` (commit 739b27d)
   - Dev pilot v4 (exploratory, keyword-scored): `experiments/dev-pilot-v4/analysis.md` (commit 80605fd)
   - Method frozen: tag `prompts-v4-frozen`
+  - Blind judge on dev v3/v4 (deepseek-v4-pro, non-thinking): `experiments/judge-dev/analysis.md`. Agrees with the keyword scorer except on 10e09553, where the judge is right; NR historical corrected to 0/6
 - **Running:** nothing.
 - **Blocked:**
   - Oracle D: needs the 300 gold R/T labels (author).
-  - Judge on dev: key set in the author's shell (checked 2026-12-01 without reading it), P7 approved. Still needed: a judge protocol committed before any judged output, and a small prepaid balance.
+  - Judge audit: 112 blind answers in `annotations/judge_audit_ku_dev_env_qwen3-8b-v4.csv` wait for the author (do not open the `__KEY.json` first).
   - Second annotator: not found yet (author, later). Blocks κ for R/T and the probe check.
   - Historical probe: needs author verification and the second annotator.
 - **Next:** see "This week's plan" below.
@@ -27,7 +28,9 @@ Kept small on purpose. Review at the end of the week.
 | 5 | author | Ask someone to be the second annotator | postponed by the author |
 | 6 | author | Decide P2 and P6 | done: both as recommended (decisions 11, 12) |
 | 6b | author | Create the DeepSeek account and API key | done 2026-12-01 |
-| 6c | author | Confirm P7; set `DEEPSEEK_API_KEY`; top up a small prepaid amount | P7 approved, key set; top-up open |
+| 6c | author | Confirm P7; set `DEEPSEEK_API_KEY`; top up | done (¥10 topped up) |
+| 6e | agent | Judge protocol, manifest, smoke test, judge dev v4 + v3, comparison, audit sheet | done |
+| 6f | author | Human audit of 112 judge verdicts (`annotations/judge_audit_ku_dev_env_qwen3-8b-v4.csv`) | open, can wait until next week |
 | 6d | agent | Judge config: `deepseek-v4-pro`, thinking disabled, documented base URL (`src/llm.py`); mock-tested | done, not committed |
 | 7 | agent | After approval: write a run `manifest.json` (commit, config, seeds, paths) from `src/run.py`. Logging only; the frozen method is unchanged | waiting on review |
 
@@ -45,8 +48,9 @@ Left for a later review: when to create `FREEZE` and start test runs (after the 
 | Dev mini-pilot (Kaggle) | SUPERSEDED | 7b11a10 | Qwen3-8B, 2 questions | 0 | `data/runs/ku_dev_env_qwen3-8b-kaggle-mini/` |
 | Dev pilot v3 (15 q × 8 cond) | SUPERSEDED | 7b11a10 | prompts v3, Qwen3-8B fp16, vLLM 0.11.0 | 0 | `data/runs/ku_dev_env_qwen3-8b-v3/`, `data/labels/ku_dev_env_v3/` |
 | Dev mini-pilot v4 | SUPERSEDED | 80605fd | prompts v4 | 0 | `data/runs/ku_dev_env_qwen3-8b-v4-mini/` |
-| Dev pilot v4 (15 q × 8 cond) | DONE (exploratory) | outputs 80605fd, code 4e9adb2 | prompts v4, Qwen3-8B fp16, TP=2, enforce-eager | 0, 1, 2 | `data/runs/ku_dev_env_qwen3-8b-v4/`, `data/labels/ku_dev_env_v4/` |
-| Judge on dev v3/v4 | NOT RUN | — | `deepseek-v4-pro` (DeepSeek-V4-Pro-0813), non-thinking (decision 13), LongMemEval prompts + j1 outdated prompt | judge shuffle seed 0 | will be `data/judged/<run_dir>/judged_j1.jsonl` |
+| Dev pilot v4 (15 q × 8 cond) | DONE (exploratory; judge-scored, NR historical corrected) | outputs 80605fd, code 4e9adb2 | prompts v4, Qwen3-8B fp16, TP=2, enforce-eager | 0, 1, 2 | `data/runs/ku_dev_env_qwen3-8b-v4/`, `data/labels/ku_dev_env_v4/` |
+| Judge smoke test (v4-mini, 6 answers) | DONE | protocol 643cc43, code 6d4ed87 | `deepseek-v4-pro`, non-thinking (decision 13), LongMemEval KU prompt + j1 | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4-mini/` |
+| Judge on dev v4 (360) and v3 (120) | DONE (exploratory); human audit pending | protocol 643cc43, code 6d4ed87 | same | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4/`, `data/judged/ku_dev_env_qwen3-8b-v3/`, `experiments/judge-dev/analysis.md` |
 | Oracle D on dev | NOT RUN | — | gold R/T + intent_gold | 0, 1, 2 | — |
 | Test_v2 (B1–B3, B5, B6, C, C-pad, NR) | NOT RUN (locked) | — | — | 0, 1, 2 | — |
 | Historical probe (B5, B6, C, C-noIntent, NR) | NOT RUN (locked) | — | — | 0, 1, 2 | — |
@@ -60,4 +64,4 @@ Provenance note: the pre-freeze runs have no `manifest.json`. Their commit and c
 | Week of | Done | Decided | Next |
 |---|---|---|---|
 | 2026-11-16 | Audit, split, pipeline, dev pilots v1–v4, method freeze, old-value sheet, literature survey, Ch3 draft v0.1 | Design-v2, A1, A2, Kaggle | Annotation |
-| 2026-11-30 | Repo cloned on the new machine; annotation tooling; AGENTS/PROJECT/STATUS added after supervision | Supervisor: continue as planned, decisions delegated with weekly review. P1–P6 approved (P4 = A3). DeepSeek key created; judge set to non-thinking (P7 approved); key set | Items 3, 4, 6c, 7; judge protocol next |
+| 2026-11-30 | Repo cloned on the new machine; annotation tooling; AGENTS/PROJECT/STATUS added after supervision | Supervisor: continue as planned, decisions delegated with weekly review. P1–P6 approved (P4 = A3). Judge validated on dev (agrees with keyword scorer; NR historical corrected to 0/6); audit sheet drawn | Items 3, 4, 6f, 7 |

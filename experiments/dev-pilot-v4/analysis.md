@@ -55,3 +55,6 @@ Qwen3-8B fp16 on Kaggle 2×T4 (vLLM 0.11.0, enforce-eager). Prompts v4: the labe
 
 ## Decision proposal
 - Treat **v4 as the frozen candidate**. Further tuning on 15 items risks overfitting. Remaining dev work: run the judge on v3/v4, run D once gold R/T exist, and do a targeted error analysis of the two C failures, with any fix pre-registered.
+
+## Correction (2026-12-01, blind judge)
+The blind judge (`experiments/judge-dev/analysis.md`) agrees with this keyword reading except on `10e09553`, where the keyword "7" matched the date "7/22" in the question. **NR is 0/6 on historical questions, not 3/6**, and B1–B6 on `10e09553` are wrong-period answers, not "other wrong". C is unchanged (6/6 historical, 0 wrong-period).

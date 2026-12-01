@@ -90,7 +90,7 @@ milestones:
   - {id: M5b, name: "Run-loop src/run.py (conditions x seeds, label cache, per-answer trace logs)", status: done, result: "freeze guard (test needs data/processed/FREEZE), D dev-only + needs full gold, B4 blocked, mock backend dev-only; dry run 9 conds x 2 seeds on dev OK"}
   - {id: M5c, name: "Stats src/stats.py (paired bootstrap CI, McNemar exact)", status: done, result: "self-test passes"}
   - {id: M6, name: "Colab notebook: vLLM Qwen3-8B labeler+generator", status: done, result: "colab/memvalid_dev_pilot.ipynb (dev only; L4/A100; vllm==0.9.2 pinned, may need bump). Not yet executed - needs Colab Pro."}
-  - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: done, result: "src/judge.py: LongMemEval KU/default prompts verbatim, blind+shuffled, stale/wrong-period prompt j1; audit sampler (30% stratified, verdicts hidden). Mock-tested; real run needs key + JUDGE_MODEL id."}
+  - {id: M7, name: "Judge harness (DeepSeek API, needs user key in env var)", status: done, validated_on_dev: "2026-12-01, experiments/judge-dev/analysis.md", result: "src/judge.py: LongMemEval KU/default prompts verbatim, blind+shuffled, stale/wrong-period prompt j1; audit sampler (30% stratified, verdicts hidden). Mock-tested; real run needs key + JUDGE_MODEL id."}
   - {id: M8, name: "Dev pilot B1-B6, C, D", status: in_progress, result: "v4 (15q x 8 cond x 3 seeds): C historical 2/2 (others <=1/2), current 10/12, stale runs 3/36 vs B5 9/36; tokens -80%. D pending gold R/T; judge pending key. v4 = frozen candidate."}
   - {id: M9, name: "PersonaMem subset selection + audit", status: done, result: "80 items, 9-18 contexts per type, mean 88.7 user-turn memories, top-20 cached; MC prompt + scorer; guarded as test-only"}
 
