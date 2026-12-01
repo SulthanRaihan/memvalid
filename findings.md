@@ -107,6 +107,11 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - Tokens: C 407 vs B5 2013 (−80%).
 - The prompts were tuned on these 15 items, so the dev numbers are optimistic. **FROZEN 2026-11-17 (addendum A2, tag prompts-v4-frozen).**
 
+## Blind judge on dev (2026-12-01; experiments/judge-dev/analysis.md)
+- deepseek-v4-pro, non-thinking: 940 calls, no empty replies, about US$0.2. It agrees with the keyword scorer on 477/480 correctness and 430/448 stale verdicts.
+- All disagreements are on `10e09553`, where the keyword "7" matched the date "7/22". The judge is right in each case. **Correction: NR is 0/6 on historical dev questions (not 3/6).** Only C and C-pad answer the historical dev questions.
+- The judge is ready for the test runs; the 30% human audit (112 answers) is with the author.
+
 ## Open Questions
 - Does C drop required evidence (evidence retention) often enough to hurt correctness?
 - How much of the gap between C and D comes from intent errors, and how much from R/T label errors?

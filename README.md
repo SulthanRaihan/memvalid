@@ -58,7 +58,7 @@ The raw datasets are **not** redistributed here. They are downloaded from their 
 
 ## Development pilot (exploratory)
 
-Qwen3-8B fp16 on Kaggle 2×T4, prompts v4, 15 dev questions × 3 seeds. Scored with a dev-only keyword scorer; the blind LLM judge is still to come.
+Qwen3-8B fp16 on Kaggle 2×T4, prompts v4, 15 dev questions × 3 seeds. Scored with a dev-only keyword scorer, then confirmed by the blind LLM judge.
 
 | | current-state correct (of 12 q) | stale runs (of 36) | historical correct (of 2 q) | generator input tokens |
 |---|---|---|---|---|
@@ -66,13 +66,15 @@ Qwen3-8B fp16 on Kaggle 2×T4, prompts v4, 15 dev questions × 3 seeds. Scored w
 | B5 labels, no removal | ~9 | 9 | 0–1 | 2013 |
 | B6 re-ranking | 10 | 3 | 0 | 2013 |
 | **C MemVALID** | **10** | **3** | **2** | **407** |
-| NR newest-required | 12 | 0 | 1 | 223 |
+| NR newest-required | 12 | 0 | 0 | 223 |
 
 Early reading:
 - Labels alone still leak stale evidence.
 - Removal (C) is the only label-based condition that answers both historical questions.
 - C uses about 80% fewer generator tokens than B5.
 - A newest-wins heuristic is enough for current-state questions but fails on evolution and historical ones.
+
+The blind judge (deepseek-v4-pro, Dec 2026) confirms these numbers except NR on historical questions, which is **0**: the keyword scorer had read the date "7/22" as the answer 7 ([`experiments/judge-dev/analysis.md`](experiments/judge-dev/analysis.md)).
 
 The prompts were tuned on these same 15 questions, so the numbers are optimistic by construction. Details: [`experiments/dev-pilot-v4/analysis.md`](experiments/dev-pilot-v4/analysis.md).
 
