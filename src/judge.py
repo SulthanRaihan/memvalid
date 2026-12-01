@@ -11,7 +11,9 @@ import argparse
 import csv
 import json
 import random
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +70,24 @@ def load_probe_new_values():
     return {r["question_id"] + "_hist": r["answer"] for r in load_jsonl()}
 
 
+def write_manifest(out_dir, a, run_dir, out_f, judge, started, tok, models):
+    """Provenance (AGENTS.md): one entry per invocation, appended, so resumed runs keep their history."""
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = bool(subprocess.run(["git", "status", "--porcelain", "src"], cwd=ROOT, capture_output=True, text=True).stdout)
+    f = out_dir / "manifest.json"
+    runs = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    runs.append({
+        "started": started, "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "commit": commit, "src_dirty": dirty, "backend": a.backend, "shuffle_seed": a.seed,
+        "judge_model_requested": getattr(judge, "model", None), "judge_models_reported": sorted(models),
+        "base_url": getattr(judge, "base_url", None), "extra": getattr(judge, "extra", None),
+        "temperature": getattr(judge, "temperature", None), "max_tokens": getattr(judge, "max_tokens", None),
+        "judge_prompt_version": JUDGE_PROMPT_VERSION,
+        "input": str(run_dir.relative_to(ROOT)), "output": str(out_f.relative_to(ROOT)), "usage_this_invocation": tok,
+    })
+    f.write_text(json.dumps(runs, indent=1), encoding="utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
@@ -89,29 +109,44 @@ def main(argv=None):
     if not is_probe and not outdated:
         print("NOTE: old_value_sheet.csv not filled yet -> stale-memory rate skipped (human task).", file=sys.stderr)
 
-    out_f = run_dir.parent.parent / "judged" / run_dir.name / f"judged_{JUDGE_PROMPT_VERSION}.jsonl"
+    sub = run_dir.name + ("_mock" if a.backend == "mock" else "")   # mock output never lands where real verdicts go
+    out_f = run_dir.parent.parent / "judged" / sub / f"judged_{JUDGE_PROMPT_VERSION}.jsonl"
     out_f.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out_f.exists():
         done = {(j["question_id"], j["condition"], j["seed"]) for j in map(json.loads, out_f.open(encoding="utf-8"))}
     random.Random(a.seed).shuffle(items)                     # blind + order-randomised
     tmpl = DEFAULT_TEMPLATE if is_probe else KU_TEMPLATE
+    tok = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "empty_replies": 0}
+    models = set()
+    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+
+    def ask(prompt):
+        r = judge([{"role": "user", "content": prompt}])
+        tok["calls"] += 1
+        tok["prompt_tokens"] += r.get("prompt_tokens") or 0
+        tok["completion_tokens"] += r.get("completion_tokens") or 0
+        tok["empty_replies"] += not r["text"].strip()
+        models.add(r["model"])
+        return r
+
     with out_f.open("a", encoding="utf-8") as fo:
         for it in items:
             key = (it["question_id"], it["condition"], it["seed"])
             if key in done:
                 continue
-            r = judge([{"role": "user", "content": tmpl.format(it["question"], it["gold_answer"], it["answer"])}])
+            r = ask(tmpl.format(it["question"], it["gold_answer"], it["answer"]))
             rec = {"question_id": it["question_id"], "condition": it["condition"], "seed": it["seed"],
                    "correct": lme_yes(r["text"]), "correct_raw": r["text"], "judge_model": r["model"],
                    "judge_prompt_version": JUDGE_PROMPT_VERSION}
             ov = outdated.get(it["question_id"])
             if ov:
-                r2 = judge([{"role": "user", "content": OUTDATED_TEMPLATE.format(it["question"], ov, it["answer"])}])
+                r2 = ask(OUTDATED_TEMPLATE.format(it["question"], ov, it["answer"]))
                 rec["wrong_period" if is_probe else "stale"] = strict_yes(r2["text"])
                 rec["outdated_raw"] = r2["text"]
             fo.write(json.dumps(rec, ensure_ascii=False) + "\n")
-    print("judged ->", out_f.relative_to(ROOT))
+    write_manifest(out_f.parent, a, run_dir, out_f, judge, started, tok, models)
+    print("judged ->", out_f.relative_to(ROOT), tok)
 
 
 if __name__ == "__main__":
