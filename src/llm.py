@@ -3,7 +3,7 @@
   vLLM (Colab/Kaggle): LLM_BASE_URL=http://localhost:8000/v1  LLM_API_KEY=EMPTY  LLM_MODEL=Qwen/Qwen3-8B
   OpenRouter:          LLM_PROVIDER=openrouter  LLM_BASE_URL=https://openrouter.ai/api/v1  LLM_API_KEY=<your key>
                        LLM_MODEL=qwen/qwen3-8b   [LLM_OR_PROVIDER=<provider name to pin>]
-  judge (DeepSeek):    JUDGE_BASE_URL=https://api.deepseek.com/v1  DEEPSEEK_API_KEY=...  JUDGE_MODEL=...
+  judge (DeepSeek):    [JUDGE_BASE_URL=https://api.deepseek.com]  DEEPSEEK_API_KEY=...  JUDGE_MODEL=deepseek-v4-pro
   local smoke test:    LocalChat("Qwen/Qwen3-0.6B")  (CPU, transformers; debugging only, never results)
 """
 import json
@@ -39,8 +39,10 @@ class Chat:
         missing = [v for v in ("DEEPSEEK_API_KEY", "JUDGE_MODEL") if not os.environ.get(v)]
         if missing:
             raise SystemExit(f"Set {', '.join(missing)} yourself (Colab secrets or shell env); keys are never stored in the repo.")
-        return cls(os.environ.get("JUDGE_BASE_URL", "https://api.deepseek.com/v1"), os.environ["DEEPSEEK_API_KEY"],
-                   os.environ["JUDGE_MODEL"], **kw)
+        # DeepSeek turns thinking ON by default (docs read 2026-12-01). In thinking mode temperature is ignored and the
+        # reasoning tokens count against max_tokens, so a 10-token yes/no judge call would come back empty. Decision 13 in PROJECT.md.
+        return cls(os.environ.get("JUDGE_BASE_URL", "https://api.deepseek.com"), os.environ["DEEPSEEK_API_KEY"],
+                   os.environ["JUDGE_MODEL"], extra={"thinking": {"type": "disabled"}}, **kw)
 
     def __call__(self, messages, retries=3):
         body = dict(model=self.model, messages=messages, temperature=self.temperature, max_tokens=self.max_tokens, **self.extra)
