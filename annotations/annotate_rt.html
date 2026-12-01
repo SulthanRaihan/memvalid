@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemVALID · R/T annotation</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--line:#e3e1da;--card:#fff;--acc:#3f6fb5;--ok:#2e7d4f;--warn:#a5631b;--sel:#e8eef8}
+@media (prefers-color-scheme:dark){:root{--bg:#17181a;--fg:#ecebe6;--muted:#a09e97;--line:#33342f;--card:#202124;--acc:#7aa5e6;--ok:#6cc08e;--warn:#e3a55a;--sel:#23324a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:1rem;margin:0 8px 0 0}
+main{max-width:960px;margin:0 auto;padding:16px 16px 80px}
+button,select,input[type=text]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+button{cursor:pointer}button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px}
+.q h2{font-size:1.1rem;margin:4px 0 6px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:.8rem;margin-right:6px}
+.tag.intent{border-color:var(--acc);color:var(--acc);font-weight:600}
+.allowed{font-size:.85rem;color:var(--muted);margin-top:6px}
+.cand{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;display:grid;grid-template-columns:1fr 300px;gap:14px}
+.cand.done{border-left:4px solid var(--ok)}
+.cand.focus{outline:2px solid var(--acc)}
+.meta{font-size:.82rem;color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.text{white-space:pre-wrap;word-break:break-word}
+.text.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.more{font-size:.82rem;padding:1px 8px;margin-top:4px}
+.grp{margin-bottom:8px}.grp b{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;margin-bottom:3px}
+.opts{display:flex;flex-wrap:wrap;gap:4px}
+.opts label{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:.85rem;cursor:pointer;user-select:none}
+.opts input{display:none}
+.opts label:has(input:checked){background:var(--sel);border-color:var(--acc);font-weight:600}
+.row2{display:flex;gap:8px;align-items:center;font-size:.85rem}
+.row2 input[type=text]{flex:1;padding:3px 6px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.nav button{padding:3px 8px;font-size:.82rem;font-variant-numeric:tabular-nums}
+.nav button.cur{border-color:var(--acc);font-weight:700}
+.nav button.full{color:var(--ok);border-color:var(--ok)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:40px;text-align:center;margin-top:30px}
+.bar{height:6px;background:var(--line);border-radius:3px;width:160px;overflow:hidden}.bar i{display:block;height:6px;background:var(--ok)}
+details{margin:8px 0}summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+.help td{padding:2px 8px;vertical-align:top;font-size:.88rem}
+@media (max-width:720px){.cand{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>R/T annotation</h1>
+  <input type="file" id="file" accept=".csv">
+  <label class="small">Annotator <input type="text" id="who" size="14" placeholder="your name"></label>
+  <span id="prog" class="small muted"></span><div class="bar"><i id="barfill" style="width:0"></i></div>
+  <button id="export" class="primary" disabled>Export CSV</button>
+</header>
+<main>
+  <div id="empty" class="drop">
+    <p><b>Load a sheet</b>: <code>annotations/dev_candidates_for_annotation.csv</code> (annotator 1) or <code>dev_candidates_annotator2.csv</code> (annotator 2).</p>
+    <p class="muted small">Everything stays in this browser. Progress is saved automatically per file name. When you finish, export the CSV and save it over the sheet you loaded.</p>
+  </div>
+  <div id="app" hidden>
+    <div class="nav" id="nav"></div>
+    <div id="qbox"></div>
+    <div id="cands"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px">
+      <button id="prev">← Previous question</button>
+      <button id="next" class="primary">Next question →</button>
+    </div>
+    <details>
+      <summary>Keyboard shortcuts and label definitions</summary>
+      <table class="help">
+        <tr><td><b>j / k</b></td><td>next / previous candidate</td></tr>
+        <tr><td><b>1 2 3</b></td><td>R = required / supportive / irrelevant (irrelevant also sets T = time-irrelevant)</td></tr>
+        <tr><td><b>c h o t</b></td><td>T = current-fit / historical-fit / out-of-period / time-irrelevant (only the values allowed for the intent)</td></tr>
+        <tr><td><b>n / p</b></td><td>next / previous question</td></tr>
+        <tr><td colspan="2" class="muted">R: <b>required</b> states a value of the asked attribute (old values too); <b>supportive</b> same attribute, no value; <b>irrelevant</b> other topic.<br>
+        T: <b>current-fit</b> latest value, nothing later replaces it; <b>historical-fit</b> value of the past period asked (or an earlier value in an evolution); <b>out-of-period</b> not valid for the period asked; <b>time-irrelevant</b> states no time-varying value. Full rules: RT_guideline.md v0.2.</td></tr>
+      </table>
+    </details>
+  </div>
+</main>
+<script>
+const R_VALUES = ["required", "supportive", "irrelevant"];
+const ALLOWED_T = { // same sets as src/prompts.py ALLOWED_T (frozen v4)
+  current: ["current-fit", "out-of-period", "time-irrelevant"],
+  historical: ["historical-fit", "out-of-period", "time-irrelevant"],
+  evolution: ["current-fit", "historical-fit", "out-of-period", "time-irrelevant"],
+};
+const T_KEY = { c: "current-fit", h: "historical-fit", o: "out-of-period", t: "time-irrelevant" };
+const NEEDED = ["question_id", "question_date", "question", "intent", "mid", "memory_date", "memory_text", "R_gold", "T_gold", "annotator", "conflict", "notes"];
+
+let header = [], rows = [], qids = [], qi = 0, focus = 0, fileName = "", order = [];
+
+// ---------- CSV (RFC 4180) ----------
+function parseCSV(s) {
+  s = s.replace(/^﻿/, "");
+  const out = []; let row = [], f = "", q = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (q) {
+      if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && s[i + 1] === "\n") i++;
+      row.push(f); out.push(row); row = []; f = "";
+    } else f += ch;
+  }
+  if (f !== "" || row.length) { row.push(f); out.push(row); }
+  return out.filter(r => r.length > 1 || r[0] !== "");
+}
+const esc = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function toCSV() {
+  return "﻿" + [header, ...rows.map(r => header.map(h => r[h] ?? ""))].map(r => r.map(esc).join(",")).join("\r\n") + "\r\n";
+}
+
+// ---------- dates: "2023/05/11 (Thu) 02:02" ----------
+function dkey(r) {
+  const m = r.memory_date.match(/(\d+)\/(\d+)\/(\d+).*?(\d+):(\d+)/);
+  const t = m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : 0;
+  const [sid, ti] = r.mid.split("#");
+  return [t, sid, +ti];
+}
+const cmp = (a, b) => { const x = dkey(a), y = dkey(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) || x[2] - y[2]; };
+
+// ---------- state ----------
+const storeKey = () => "memvalid-rt:" + fileName;
+const store = (() => { try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return localStorage; }
+  catch { alert("This browser blocks local storage here, so progress is NOT saved automatically. Export the CSV often."); const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: k => { delete m[k]; } }; } })();
+function save() {
+  const labels = {};
+  rows.forEach(r => { labels[r.question_id + "|" + r.mid] = { R_gold: r.R_gold, T_gold: r.T_gold, conflict: r.conflict, notes: r.notes, annotator: r.annotator }; });
+  store.setItem(storeKey(), JSON.stringify({ labels, qi, who: who.value }));
+}
+function restore() {
+  const s = JSON.parse(store.getItem(storeKey()) || "null");
+  if (!s) return false;
+  rows.forEach(r => Object.assign(r, s.labels[r.question_id + "|" + r.mid] || {}));
+  qi = Math.min(s.qi || 0, qids.length - 1); if (s.who) who.value = s.who;
+  return true;
+}
+const isDone = r => r.R_gold && r.T_gold;
+const qRows = id => rows.filter(r => r.question_id === id);
+
+// ---------- load ----------
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => load(f.name, rd.result);
+  rd.readAsText(f, "utf-8");
+});
+function load(name, text) {
+  const t = parseCSV(text);
+  header = t[0];
+  const miss = NEEDED.filter(c => !header.includes(c));
+  if (miss.length) { alert("This CSV lacks columns: " + miss.join(", ") + "\nRun annotations/prep_rt_sheets.py first."); return; }
+  rows = t.slice(1).map(v => Object.fromEntries(header.map((h, i) => [h, v[i] ?? ""])));
+  fileName = name; qids = [...new Set(rows.map(r => r.question_id))]; qi = 0;
+  const had = restore();
+  const fromFile = rows.some(isDone);
+  if (had && fromFile && !confirm("Saved browser progress was restored over the labels in this file. OK keeps the browser progress; Cancel reloads the labels from the file.")) {
+    store.removeItem(storeKey()); rows = t.slice(1).map(v => Object.fromEntries(header.map((h, i) => [h, v[i] ?? ""])));
+  }
+  document.getElementById("empty").hidden = true; document.getElementById("app").hidden = false;
+  document.getElementById("export").disabled = false;
+  render();
+}
+
+// ---------- render ----------
+const who = document.getElementById("who");
+who.addEventListener("input", save);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? e.className = v : k.startsWith("on") ? e[k] = v : e.setAttribute(k, v);
+  kids.flat().forEach(k => e.append(k));
+  return e;
+}
+function progress() {
+  const d = rows.filter(isDone).length;
+  document.getElementById("prog").textContent = `${d}/${rows.length} labelled · ${fileName}`;
+  document.getElementById("barfill").style.width = (100 * d / rows.length) + "%";
+}
+function renderNav() {
+  const nav = document.getElementById("nav"); nav.innerHTML = "";
+  qids.forEach((id, i) => {
+    const rs = qRows(id), d = rs.filter(isDone).length;
+    nav.append(el("button", { class: (i === qi ? "cur " : "") + (d === rs.length ? "full" : ""), title: id, onclick: () => { qi = i; focus = 0; render(); } }, `${i + 1} · ${d}/${rs.length}`));
+  });
+}
+function setR(r, v) {
+  r.R_gold = v;
+  if (v === "irrelevant") r.T_gold = "time-irrelevant";
+  stamp(r);
+}
+function stamp(r) { r.annotator = who.value.trim(); save(); }
+function render() {
+  const id = qids[qi], rs = qRows(id).sort(cmp), q = rs[0], intent = q.intent.trim();
+  order = rs;
+  const allowed = ALLOWED_T[intent] || [];
+  document.getElementById("qbox").innerHTML = "";
+  document.getElementById("qbox").append(el("div", { class: "q" },
+    el("div", {}, el("span", { class: "tag intent" }, intent || "intent missing"), el("span", { class: "tag" }, "asked " + q.question_date), el("span", { class: "tag" }, id), el("span", { class: "muted small" }, `question ${qi + 1} of ${qids.length}`)),
+    el("h2", {}, q.question),
+    el("div", { class: "allowed" }, "Candidates are listed oldest → newest. Allowed T for this intent: " + allowed.join(", ") + ".")));
+  const box = document.getElementById("cands"); box.innerHTML = "";
+  rs.forEach((r, i) => {
+    const long = r.memory_text.length > 600;
+    const txt = el("div", { class: "text" + (long ? " clip" : "") }, r.memory_text);
+    const more = long ? el("button", { class: "more", onclick: () => { txt.classList.toggle("clip"); more.textContent = txt.classList.contains("clip") ? "Show all" : "Show less"; } }, "Show all") : "";
+    const name = `${id}-${i}`;
+    const radios = (vals, cur, field) => el("div", { class: "opts" }, vals.map(v => el("label", {}, el("input", Object.assign({ type: "radio", name: name + field, onchange: () => { field === "R" ? setR(r, v) : (r.T_gold = v, stamp(r)); refresh(); } }, cur === v ? { checked: "" } : {})), v)));
+    const badT = r.T_gold && !allowed.includes(r.T_gold) ? el("div", { class: "small", style: "color:var(--warn)" }, `T "${r.T_gold}" is not allowed for ${intent}`) : "";
+    const conflict = el("input", Object.assign({ type: "checkbox", onchange: e => { r.conflict = e.target.checked ? "1" : ""; stamp(r); } }, r.conflict === "1" ? { checked: "" } : {}));
+    const notes = el("input", { type: "text", value: r.notes, placeholder: "notes (unsure: …, increment, intent?)", oninput: e => { r.notes = e.target.value; save(); } });
+    box.append(el("div", { class: "cand" + (isDone(r) ? " done" : "") + (i === focus ? " focus" : ""), "data-i": i, onclick: () => { focus = i; mark(); } },
+      el("div", {}, el("div", { class: "meta" }, `#${i + 1} · ${r.memory_date} · turn ${r.mid.split("#")[1]} · ${r.mid.split("#")[0]}`), txt, more),
+      el("div", {},
+        el("div", { class: "grp" }, el("b", {}, "Relevance R"), radios(R_VALUES, r.R_gold, "R")),
+        el("div", { class: "grp" }, el("b", {}, "Temporal role T"), radios(allowed, r.T_gold, "T"), badT),
+        el("div", { class: "row2" }, el("label", {}, conflict, " conflict"), notes))));
+  });
+  document.getElementById("prev").disabled = qi === 0;
+  document.getElementById("next").disabled = qi === qids.length - 1;
+  renderNav(); progress(); save();
+}
+function refresh() { const y = scrollY; render(); scrollTo(0, y); }
+function mark() {
+  document.querySelectorAll(".cand").forEach((c, i) => c.classList.toggle("focus", i === focus));
+  document.querySelector(".cand.focus")?.scrollIntoView({ block: "nearest" });
+}
+const go = d => { const n = qi + d; if (n >= 0 && n < qids.length) { qi = n; focus = 0; render(); scrollTo(0, 0); } };
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+
+document.addEventListener("keydown", e => {
+  if (!rows.length || e.target.matches?.("input[type=text]") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const r = order[focus], allowed = ALLOWED_T[r?.intent.trim()] || [];
+  if (e.key === "j") { focus = Math.min(focus + 1, order.length - 1); mark(); }
+  else if (e.key === "k") { focus = Math.max(focus - 1, 0); mark(); }
+  else if (e.key === "n") go(1);
+  else if (e.key === "p") go(-1);
+  else if ("123".includes(e.key) && e.key.length === 1) { setR(r, R_VALUES[+e.key - 1]); refresh(); }
+  else if (T_KEY[e.key] && allowed.includes(T_KEY[e.key])) { r.T_gold = T_KEY[e.key]; stamp(r); refresh(); }
+  else return;
+  e.preventDefault();
+});
+
+document.getElementById("export").onclick = () => {
+  const missing = rows.filter(r => !isDone(r)).length;
+  const bad = rows.filter(r => r.T_gold && !(ALLOWED_T[r.intent.trim()] || []).includes(r.T_gold)).length;
+  if (!who.value.trim() && !confirm("Annotator name is empty. Export anyway?")) return;
+  if ((missing || bad) && !confirm(`${missing} rows still unlabelled, ${bad} with a T not allowed for the intent. Export anyway? (D will not run on incomplete gold.)`)) return;
+  const a = el("a", { href: URL.createObjectURL(new Blob([toCSV()], { type: "text/csv;charset=utf-8" })), download: fileName });
+  document.body.append(a); a.click(); a.remove();
+};
+</script>
+</body>
+</html>
