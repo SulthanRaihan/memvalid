@@ -95,6 +95,9 @@ colab/               notebooks for Kaggle / Colab / ModelScope (vLLM + Qwen3-8B)
 literature/          survey of the related work
 paper/               thesis chapter drafts
 to_human/            progress reports (HTML)
+AGENTS.md            how an agent works here (read first)
+PROJECT.md           research question, fixed rules, decision record
+STATUS.md            current status, weekly plan, experiment ledger
 research-state.yaml  current state, hypotheses, milestones
 findings.md          running synthesis of what we know
 research-log.md      append-only decision log
