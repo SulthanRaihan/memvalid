@@ -12,6 +12,10 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.judge import load_old_values  # noqa: E402
+
+OUTDATED = load_old_values()  # the value that is WRONG for the question (blank: none, e.g. evolution)
 judged_f = Path(sys.argv[1])
 run_name = judged_f.parent.name
 runs = {}
@@ -34,9 +38,9 @@ sheet = ROOT / "annotations" / f"judge_audit_{run_name}.csv"
 key = ROOT / "annotations" / f"judge_audit_{run_name}__KEY.json"
 with sheet.open("w", newline="", encoding="utf-8-sig") as f:
     w = csv.writer(f)
-    w.writerow(["audit_id", "question", "gold_answer", "model_response", "human_correct (1/0)", "human_stale_or_wrong_period (1/0)", "notes"])
+    w.writerow(["audit_id", "question", "gold_answer", "outdated_value", "model_response", "human_correct (1/0)", "human_stale_or_wrong_period (1/0)", "notes"])
     for i, j in enumerate(sample):
         it = runs[(j["question_id"], j["condition"], j["seed"])]
-        w.writerow([i, it["question"], it["gold_answer"], it["answer"], "", "", ""])
+        w.writerow([i, it["question"], it["gold_answer"], OUTDATED.get(it["question_id"], ""), it["answer"], "", "", ""])
 key.write_text(json.dumps([{"audit_id": i, **j} for i, j in enumerate(sample)], ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"{len(sample)}/{len(judged)} items -> {sheet.name} (verdicts in {key.name})")
