@@ -99,3 +99,203 @@
 18bc8abd,ba6b67af_3#2,irrelevant,time-irrelevant,
 18bc8abd,ultrachat_549592#2,irrelevant,time-irrelevant,
 18bc8abd,ac549598_1#8,irrelevant,time-irrelevant,
+4b24c848,answer_2cec623b_1#4,required,out-of-period,"3 tops, replaced by 5"
+4b24c848,answer_2cec623b_1#2,supportive,time-irrelevant,plan to buy more tops
+4b24c848,answer_2cec623b_2#0,required,current-fit,"5 tops so far, latest total"
+4b24c848,answer_2cec623b_1#0,supportive,time-irrelevant,mall near H&M
+4b24c848,answer_2cec623b_2#6,irrelevant,time-irrelevant,
+4b24c848,95ae7b23_1#10,irrelevant,time-irrelevant,
+4b24c848,1815d1b7#10,supportive,time-irrelevant,clothes/shoes shopping
+4b24c848,d38e5b38#8,irrelevant,time-irrelevant,
+4b24c848,95ae7b23_1#0,irrelevant,time-irrelevant,
+4b24c848,95ae7b23_1#8,irrelevant,time-irrelevant,
+4b24c848,answer_2cec623b_1#10,supportive,time-irrelevant,clothes shopping (thrift store)
+4b24c848,1815d1b7#0,supportive,time-irrelevant,clothes/shoes shopping
+4b24c848,1815d1b7#2,supportive,time-irrelevant,clothes/shoes shopping
+4b24c848,answer_2cec623b_1#6,supportive,time-irrelevant,clothes shopping (thrift store)
+4b24c848,1815d1b7#4,supportive,time-irrelevant,clothes/shoes shopping
+4b24c848,95ae7b23_1#2,irrelevant,time-irrelevant,
+4b24c848,answer_2cec623b_2#4,supportive,time-irrelevant,clothes shopping (sneakers)
+4b24c848,answer_2cec623b_1#8,supportive,time-irrelevant,clothes shopping (thrift store)
+4b24c848,1815d1b7#8,supportive,time-irrelevant,clothes/shoes shopping
+4b24c848,d38e5b38#6,irrelevant,time-irrelevant,
+4d6b87c8,answer_766ab8da_2#10,required,current-fit,"25 titles, latest"
+4d6b87c8,answer_766ab8da_1#2,required,out-of-period,"20 titles, replaced by 25"
+4d6b87c8,answer_766ab8da_1#10,supportive,time-irrelevant,TV / watch list
+4d6b87c8,answer_766ab8da_2#2,required,current-fit,currently 25
+4d6b87c8,answer_766ab8da_2#6,supportive,time-irrelevant,"TV / adds to list, no count"
+4d6b87c8,a0201607_3#8,supportive,time-irrelevant,TV shows being watched
+4d6b87c8,answer_766ab8da_2#0,supportive,time-irrelevant,"TV / adds to list, no count"
+4d6b87c8,answer_766ab8da_1#6,supportive,time-irrelevant,TV / watch list
+4d6b87c8,answer_766ab8da_1#8,supportive,time-irrelevant,TV / watch list
+4d6b87c8,a0201607_3#6,supportive,time-irrelevant,TV shows being watched
+4d6b87c8,answer_766ab8da_1#0,supportive,time-irrelevant,TV / watch list
+4d6b87c8,a0201607_3#4,supportive,time-irrelevant,TV shows being watched
+4d6b87c8,sharegpt_xLjgprT_0#0,irrelevant,time-irrelevant,
+4d6b87c8,a0201607_3#10,supportive,time-irrelevant,TV shows being watched
+4d6b87c8,answer_766ab8da_1#4,supportive,time-irrelevant,TV / watch list
+4d6b87c8,a0201607_3#0,supportive,time-irrelevant,TV shows being watched
+4d6b87c8,answer_766ab8da_2#8,supportive,time-irrelevant,"TV / adds to list, no count"
+4d6b87c8,sharegpt_LtpeNAS_0#6,irrelevant,time-irrelevant,
+4d6b87c8,ultrachat_101279#8,irrelevant,time-irrelevant,
+4d6b87c8,60d4332d#0,irrelevant,time-irrelevant,
+59524333,answer_b28f2c7a_2#4,required,current-fit,usually 6:00 pm
+59524333,answer_b28f2c7a_2#2,supportive,time-irrelevant,"gym days, no time"
+59524333,answer_b28f2c7a_1#4,required,out-of-period,"7:00 pm, replaced by 6:00 pm"
+59524333,2d5d1c10#2,supportive,time-irrelevant,workout scheduling
+59524333,answer_b28f2c7a_2#0,irrelevant,time-irrelevant,
+59524333,638e7094_1#8,irrelevant,time-irrelevant,
+59524333,2d5d1c10#6,supportive,time-irrelevant,workout scheduling
+59524333,638e7094_1#4,irrelevant,time-irrelevant,
+59524333,638e7094_1#0,irrelevant,time-irrelevant,
+59524333,638e7094_1#6,irrelevant,time-irrelevant,
+59524333,2d5d1c10#0,supportive,time-irrelevant,workout scheduling
+59524333,638e7094_1#10,irrelevant,time-irrelevant,
+59524333,2d5d1c10#4,supportive,time-irrelevant,workout scheduling
+59524333,2d5d1c10#10,supportive,time-irrelevant,workout scheduling
+59524333,c9e7e793#4,irrelevant,time-irrelevant,
+59524333,answer_b28f2c7a_1#0,irrelevant,time-irrelevant,
+59524333,2d5d1c10#8,supportive,time-irrelevant,workout scheduling
+59524333,08921633#8,irrelevant,time-irrelevant,
+59524333,sharegpt_5m6qXKr_0#50,irrelevant,time-irrelevant,
+59524333,ultrachat_458180#4,irrelevant,time-irrelevant,
+6a1eabeb,answer_a25d4a91_2#10,supportive,time-irrelevant,"PB mentioned, no value"
+6a1eabeb,answer_a25d4a91_2#0,required,current-fit,"PB 25:50, latest"
+6a1eabeb,answer_a25d4a91_1#4,required,out-of-period,"27:12, replaced by 25:50"
+6a1eabeb,4aaf678f_3#0,supportive,time-irrelevant,running (marathon)
+6a1eabeb,4aaf678f_3#2,supportive,time-irrelevant,running (marathon)
+6a1eabeb,4aaf678f_3#8,supportive,time-irrelevant,running (marathon)
+6a1eabeb,4aaf678f_3#4,supportive,time-irrelevant,running (marathon)
+6a1eabeb,answer_a25d4a91_1#2,irrelevant,time-irrelevant,
+6a1eabeb,4aaf678f_3#6,supportive,time-irrelevant,running (marathon)
+6a1eabeb,answer_a25d4a91_2#4,supportive,time-irrelevant,running training
+6a1eabeb,answer_a25d4a91_1#6,supportive,time-irrelevant,running
+6a1eabeb,4c49e37f#4,irrelevant,time-irrelevant,
+6a1eabeb,6c456a5d#8,irrelevant,time-irrelevant,
+6a1eabeb,9b3a7f2c_1#6,irrelevant,time-irrelevant,
+6a1eabeb,9b3a7f2c_1#8,irrelevant,time-irrelevant,
+6a1eabeb,4c49e37f#6,irrelevant,time-irrelevant,
+6a1eabeb,5b71808d#4,irrelevant,time-irrelevant,
+6a1eabeb,4aaf678f_3#10,irrelevant,time-irrelevant,
+6a1eabeb,answer_a25d4a91_1#0,irrelevant,time-irrelevant,
+6a1eabeb,d03995c6#6,irrelevant,time-irrelevant,
+7e974930,answer_c9f5693c_1#2,required,out-of-period,"$220 / $350, replaced by $420"
+7e974930,answer_c9f5693c_2#6,required,current-fit,$420 most recent visit
+7e974930,answer_c9f5693c_1#0,supportive,time-irrelevant,"market earnings, no value"
+7e974930,answer_c9f5693c_1#10,supportive,time-irrelevant,Downtown Farmers Market
+7e974930,8bd5b3c4_1#2,irrelevant,time-irrelevant,
+7e974930,answer_c9f5693c_2#10,supportive,time-irrelevant,recent sales
+7e974930,0a24e95e#2,irrelevant,time-irrelevant,
+7e974930,118c28ee#10,irrelevant,time-irrelevant,
+7e974930,ultrachat_113430#0,supportive,time-irrelevant,local market event
+7e974930,ultrachat_251049#0,irrelevant,time-irrelevant,
+7e974930,0a24e95e#4,irrelevant,time-irrelevant,
+7e974930,answer_c9f5693c_2#0,supportive,time-irrelevant,market sales
+7e974930,898ce7a5_1#4,irrelevant,time-irrelevant,
+7e974930,ultrachat_271314#0,irrelevant,time-irrelevant,
+7e974930,118c28ee#2,irrelevant,time-irrelevant,
+7e974930,ultrachat_271314#4,irrelevant,time-irrelevant,
+7e974930,ultrachat_113430#2,irrelevant,time-irrelevant,
+7e974930,ultrachat_271314#8,irrelevant,time-irrelevant,
+7e974930,705b5399_3#6,irrelevant,time-irrelevant,
+7e974930,898ce7a5_1#0,irrelevant,time-irrelevant,
+945e3d21,answer_6a4f8626_1#10,supportive,time-irrelevant,yoga helps anxiety
+945e3d21,answer_6a4f8626_1#4,required,out-of-period,"twice a week, replaced by three"
+945e3d21,answer_6a4f8626_1#8,supportive,time-irrelevant,anxiety
+945e3d21,answer_6a4f8626_2#4,supportive,time-irrelevant,"yoga schedule, no frequency"
+945e3d21,answer_6a4f8626_1#6,supportive,time-irrelevant,anxiety coping
+945e3d21,9bbd38a6#8,irrelevant,time-irrelevant,
+945e3d21,answer_6a4f8626_2#2,required,current-fit,three times a week
+945e3d21,sharegpt_E7VUcfj_0#0,supportive,time-irrelevant,yoga project
+945e3d21,9bbd38a6#10,irrelevant,time-irrelevant,
+945e3d21,sharegpt_E7VUcfj_0#4,supportive,time-irrelevant,yoga project survey
+945e3d21,9418c255#6,irrelevant,time-irrelevant,
+945e3d21,ef0341d4_2#2,irrelevant,time-irrelevant,
+945e3d21,5fcca8bc_1#6,irrelevant,time-irrelevant,
+945e3d21,ef0341d4_2#0,irrelevant,time-irrelevant,
+945e3d21,87252d80_2#8,irrelevant,time-irrelevant,
+945e3d21,answer_6a4f8626_2#0,irrelevant,time-irrelevant,
+945e3d21,ultrachat_518638#4,irrelevant,time-irrelevant,
+945e3d21,87252d80_2#10,irrelevant,time-irrelevant,
+945e3d21,388c5534_2#8,irrelevant,time-irrelevant,
+945e3d21,answer_6a4f8626_1#0,irrelevant,time-irrelevant,
+affe2881,answer_90de9b4d_1#4,required,out-of-period,"27 species, replaced by 32"
+affe2881,answer_90de9b4d_1#6,supportive,time-irrelevant,birding
+affe2881,answer_90de9b4d_2#0,supportive,time-irrelevant,birds in local park
+affe2881,fb5dd87f_7#0,supportive,time-irrelevant,birding
+affe2881,answer_90de9b4d_2#2,required,current-fit,total 32
+affe2881,fb5dd87f_7#6,supportive,time-irrelevant,birding
+affe2881,fb5dd87f_7#4,supportive,time-irrelevant,birding
+affe2881,fb5dd87f_7#10,supportive,time-irrelevant,birding
+affe2881,answer_90de9b4d_2#10,supportive,time-irrelevant,birds in local park
+affe2881,answer_90de9b4d_1#10,supportive,time-irrelevant,birding
+affe2881,answer_90de9b4d_1#2,supportive,time-irrelevant,birding
+affe2881,fb5dd87f_7#2,supportive,time-irrelevant,birding
+affe2881,answer_90de9b4d_2#4,supportive,time-irrelevant,birds in local park
+affe2881,answer_90de9b4d_2#6,supportive,time-irrelevant,birds in local park
+affe2881,6c4a5aee#10,irrelevant,time-irrelevant,
+affe2881,answer_90de9b4d_1#8,supportive,time-irrelevant,birding
+affe2881,answer_90de9b4d_1#0,supportive,time-irrelevant,birding
+affe2881,ultrachat_443550#8,irrelevant,time-irrelevant,
+affe2881,6c4a5aee#6,irrelevant,time-irrelevant,
+affe2881,answer_90de9b4d_2#8,supportive,time-irrelevant,birds in local park
+ba61f0b9,answer_f377cda7_1#6,supportive,time-irrelevant,"women on Rachel's team, no number"
+ba61f0b9,answer_f377cda7_1#8,required,out-of-period,"5 women, replaced by 6"
+ba61f0b9,answer_f377cda7_1#2,required,out-of-period,"half of 10 = 5, replaced by 6"
+ba61f0b9,answer_f377cda7_2#6,supportive,time-irrelevant,gender diversity at work
+ba61f0b9,answer_f377cda7_2#0,required,current-fit,6 women of 10
+ba61f0b9,sharegpt_s8Opwwu_0#0,irrelevant,time-irrelevant,
+ba61f0b9,answer_f377cda7_2#2,supportive,time-irrelevant,gender diversity at work
+ba61f0b9,answer_f377cda7_1#0,supportive,time-irrelevant,workplace diversity
+ba61f0b9,85846900_6#2,irrelevant,time-irrelevant,
+ba61f0b9,answer_f377cda7_2#4,supportive,time-irrelevant,gender diversity at work
+ba61f0b9,answer_f377cda7_1#4,supportive,time-irrelevant,workplace diversity
+ba61f0b9,answer_f377cda7_2#8,supportive,time-irrelevant,gender diversity at work
+ba61f0b9,answer_f377cda7_2#10,supportive,time-irrelevant,gender diversity at work
+ba61f0b9,85846900_6#0,irrelevant,time-irrelevant,
+ba61f0b9,ultrachat_421876#6,irrelevant,time-irrelevant,
+ba61f0b9,daca659d#0,irrelevant,time-irrelevant,
+ba61f0b9,28000804#4,irrelevant,time-irrelevant,
+ba61f0b9,30491f6f_2#8,irrelevant,time-irrelevant,
+ba61f0b9,85846900_6#8,irrelevant,time-irrelevant,
+ba61f0b9,sharegpt_hccQjAV_0#6,irrelevant,time-irrelevant,
+e66b632c,answer_ac0140ce_2#8,required,out-of-period,"26:30 is the new PB, not the previous one"
+e66b632c,answer_ac0140ce_2#6,supportive,time-irrelevant,running
+e66b632c,answer_ac0140ce_2#4,supportive,time-irrelevant,running goal
+e66b632c,answer_ac0140ce_2#10,supportive,time-irrelevant,"5K performance, no value"
+e66b632c,answer_ac0140ce_1#2,required,historical-fit,"27:45, the previous PB"
+e66b632c,answer_ac0140ce_1#6,supportive,time-irrelevant,charity 5K park
+e66b632c,b3070ec4_1#10,irrelevant,time-irrelevant,
+e66b632c,92f1ea4d_1#2,irrelevant,time-irrelevant,
+e66b632c,994f80de#10,irrelevant,time-irrelevant,
+e66b632c,answer_ac0140ce_2#2,supportive,time-irrelevant,"unsure: says PB beaten by ~1.5 min, gives no time"
+e66b632c,answer_ac0140ce_1#0,irrelevant,time-irrelevant,
+e66b632c,57c8bf62_3#2,irrelevant,time-irrelevant,
+e66b632c,994f80de#8,irrelevant,time-irrelevant,
+e66b632c,92f1ea4d_1#4,irrelevant,time-irrelevant,
+e66b632c,994f80de#0,irrelevant,time-irrelevant,
+e66b632c,b3070ec4_1#0,irrelevant,time-irrelevant,
+e66b632c,4f51038b#6,irrelevant,time-irrelevant,
+e66b632c,9b820206#8,irrelevant,time-irrelevant,
+e66b632c,994f80de#6,irrelevant,time-irrelevant,
+e66b632c,answer_ac0140ce_1#4,irrelevant,time-irrelevant,
+ed4ddc30,answer_babbaccb_2#2,required,current-fit,20 dozen right now
+ed4ddc30,answer_babbaccb_1#2,required,out-of-period,"30 dozen, replaced by 20"
+ed4ddc30,answer_babbaccb_1#0,supportive,time-irrelevant,recipes with eggs
+ed4ddc30,8b726b64_1#0,irrelevant,time-irrelevant,
+ed4ddc30,8b726b64_1#4,irrelevant,time-irrelevant,
+ed4ddc30,answer_babbaccb_1#8,supportive,time-irrelevant,fridge stock (milk)
+ed4ddc30,8b726b64_1#6,irrelevant,time-irrelevant,
+ed4ddc30,answer_babbaccb_2#6,supportive,time-irrelevant,chicken coop
+ed4ddc30,answer_babbaccb_1#6,irrelevant,time-irrelevant,
+ed4ddc30,02592f97_2#4,irrelevant,time-irrelevant,
+ed4ddc30,02592f97_2#8,irrelevant,time-irrelevant,
+ed4ddc30,499652a0_3#6,irrelevant,time-irrelevant,
+ed4ddc30,5a6dc9cc#4,irrelevant,time-irrelevant,
+ed4ddc30,d2f4a309#10,irrelevant,time-irrelevant,
+ed4ddc30,answer_babbaccb_1#4,irrelevant,time-irrelevant,
+ed4ddc30,answer_babbaccb_2#4,irrelevant,time-irrelevant,
+ed4ddc30,d2f4a309#2,irrelevant,time-irrelevant,
+ed4ddc30,778bedd4#10,irrelevant,time-irrelevant,
+ed4ddc30,8b726b64_1#10,irrelevant,time-irrelevant,
+ed4ddc30,02592f97_2#6,irrelevant,time-irrelevant,
