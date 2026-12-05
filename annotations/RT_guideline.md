@@ -1,8 +1,10 @@
-# R/T Annotation Guideline — DRAFT v0.2 (for author approval)
+# R/T Annotation Guideline — v0.3 (approved by the author; v0.2 on 2026-12-01, v0.3 on 2026-12-05)
 
-> Status: **DRAFT written by the agent.** The thesis author approves it before gold labelling starts. Gold labels are produced by humans only.
+> Status: **approved** (decisions 14 and 16 in `PROJECT.md`).
 >
-> **Changes from v0.1 (2026-12-01).** Each needs the author's approval:
+> **Change in v0.3 (2026-12-05, decision 16):** `supportive` means *same topic or activity, no value*, the wording of the frozen labeller prompt ("same topic but no value"). Found while comparing the first 100 author labels with the agent's independent labels: all 19 differences were same-topic turns. The 100 rows already labelled follow v0.3; no relabelling is needed. Drafted by the agent; approved by the author before any gold label was written. Gold labels are produced by humans only.
+>
+> **Changes from v0.1 (2026-12-01), all approved:**
 > 1. The annotator sees **all 20 candidates of a question at once, oldest to newest**. v0.1 said "label every candidate independently", which contradicts the definition of T: "superseded by a later turn" can only be judged by comparing turns.
 > 2. The intent is **given** (the author-verified `intent_gold` from `old_value_sheet.csv`). It is not re-labelled here. v0.1 wrongly said every KU question is `current`; dev has 12 current, 2 historical and 1 evolution.
 > 3. **The T values allowed depend on the intent**, as in the frozen labeller (prompts v4, `ALLOWED_T`). Gold and predicted labels then share one label space, which keeps oracle D comparable with C.
@@ -30,11 +32,12 @@ If you think the given intent is wrong, still label with the given intent and wr
 | Label | Definition |
 |---|---|
 | `required` | States, or directly implies, a value of the attribute asked about. The answer cannot be justified without some `required` turn. |
-| `supportive` | About the same attribute or entity but does not state its value (context, a plan, a reason). |
-| `irrelevant` | Not about the attribute asked about. |
+| `supportive` | On the **same topic or activity** as the question but states no value of the asked attribute: context, a plan, a reason, a related item. Same wording as the labeller prompt ("same topic but no value"). |
+| `irrelevant` | A different topic or activity altogether. |
 
 - A turn that states an **older** value is still `required`. R ignores time; T handles time.
 - A hypothetical or planned value ("I might switch to coffee") is `supportive`.
+- **Same topic, no value → `supportive`.** For "What brand of BBQ sauce am I obsessed with?", turns about BBQ rubs, brisket or side dishes are `supportive`; a turn about a cat or a museum is `irrelevant`. A turn that only asks for the value ("how many engineers do I lead?") is `supportive`.
 - The same value repeated in several turns: every turn that states it is `required`.
 
 ## Step 2 — Temporal role T
