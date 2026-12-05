@@ -8,13 +8,13 @@
   - Blind judge on dev v3/v4 (deepseek-v4-pro, non-thinking): `experiments/judge-dev/analysis.md`. Agrees with the keyword scorer except on 10e09553, where the judge is right; NR historical corrected to 0/6
 - **Running:** nothing.
 - **Blocked:**
-  - Oracle D: needs the 300 gold R/T labels (author).
+  - Oracle D: needs the 300 gold R/T labels (author): 100/300 done (questions 1–5).
   - Judge audit: 112 blind answers in `annotations/judge_audit_ku_dev_env_qwen3-8b-v4.csv` wait for the author (do not open the `__KEY.json` first).
   - Second annotator: not found yet (author, later). Blocks κ for R/T and the probe check.
   - Historical probe: needs author verification and the second annotator.
 - **Next:** see "This week's plan" below.
 - **Done when (current milestone M4, dev gold R/T):** 300/300 dev candidates labelled, the second annotator has labelled the 100-row sample, κ for R and T is reported, and disagreements are logged in `annotations/adjudication_log.md`.
-- **Updated:** 2026-12-01 by Claude (agent) for Sulthan Syafiq Raihan.
+- **Updated:** 2026-12-05 by Claude (agent) for Sulthan Syafiq Raihan.
 
 ## This week's plan (week of 2026-11-30)
 Kept small on purpose. Review at the end of the week.
@@ -23,8 +23,11 @@ Kept small on purpose. Review at the end of the week.
 |---|---|---|---|
 | 1 | agent | Add AGENTS.md, PROJECT.md, STATUS.md (supervisor's note) | done, not committed |
 | 2 | agent | Annotation tooling: guideline v0.2, `annotate_rt.html`, annotator-2 sample, `rt_agreement.py` | done, not committed |
-| 3 | author | Approve or edit `annotations/RT_guideline.md` v0.2 | open |
-| 4 | author | Label the first 5 dev questions (100 rows) in `annotate_rt.html`, then note what was unclear | open |
+| 3 | author | Approve or edit `annotations/RT_guideline.md` v0.2 | done: approved as written (decision 14) |
+| 4 | author | Label the first 5 dev questions (100 rows) in `annotate_rt.html`, then note what was unclear | done 2026-12-05 |
+| 4b | agent | After item 4: rule checker + independent agent labels; list differences (decision 15) | done: 0 rule issues, T 100/100 same, 19 R differences settled by decision 16 (guideline v0.3); `annotations/adjudication_log.md` |
+| 4c | author | Label dev questions 6–15 (200 rows) with guideline v0.3; export and copy into `annotations/` | open |
+| 4d | agent | After 4c: rule checks + independent labels for questions 6–15; list differences | waiting on 4c |
 | 5 | author | Ask someone to be the second annotator | postponed by the author |
 | 6 | author | Decide P2 and P6 | done: both as recommended (decisions 11, 12) |
 | 6b | author | Create the DeepSeek account and API key | done 2026-12-01 |
@@ -65,3 +68,4 @@ Provenance note: the pre-freeze runs have no `manifest.json`. Their commit and c
 |---|---|---|---|
 | 2026-11-16 | Audit, split, pipeline, dev pilots v1–v4, method freeze, old-value sheet, literature survey, Ch3 draft v0.1 | Design-v2, A1, A2, Kaggle | Annotation |
 | 2026-11-30 | Repo cloned on the new machine; annotation tooling; AGENTS/PROJECT/STATUS added after supervision | Supervisor: continue as planned, decisions delegated with weekly review. P1–P6 approved (P4 = A3). Judge validated on dev (agrees with keyword scorer; NR historical corrected to 0/6); audit sheet drawn | Items 3, 4, 6f, 7 |
+| 2026-12-05 (cont.) | First 100 gold R/T labels (author); rule checker; independent agent labels; adjudication round 1 | Decision 16: `supportive` = same topic, no value (guideline v0.3) | Questions 6–15 (4c), judge audit (6f), run manifest (7) |
