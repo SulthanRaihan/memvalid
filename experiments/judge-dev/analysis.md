@@ -46,6 +46,19 @@ v3 (seed 0 only) gives the same picture as before: every condition fails both hi
 2. On the two historical dev questions, only the conditions that remove by intent (C, C-pad) answer correctly. Every newest-wins or labels-only condition gives the newer value. This is the case RQ2 and H2 are about, and it is still only 2 questions.
 3. On current-state questions, NR and B2 (newest wins) have no stale answers; C and B6 have 3, B5 has 9. Removal beats showing labels (C vs B5), but a newest-wins rule is enough for "now" questions.
 
+## Human audit (author, 2026-12-07)
+The author judged the 112 sampled answers (14 per condition) without seeing the judge's verdict or the condition (`annotations/judge_audit_ku_dev_env_qwen3-8b-v4.csv`; key in `…__KEY.json`).
+
+| Verdict | Rows compared | Agree, as first entered | Agree, after one correction | Cohen's κ (first / corrected) |
+|---|---|---|---|---|
+| Correct | 112 | 111 | 112 | 0.979 / 1.000 |
+| Stale or wrong period | 103 | 102 | 103 | 0.973 / 1.000 |
+
+- The single mismatch was audit row 99 (answer "27 minutes and 45 seconds", equal to the gold answer), first entered as 0/1. The author confirmed an entry slip after the comparison and corrected it to 1/0; identical answers in rows 2 and 40 were entered 1/0. The first-entry figures are the blind ones.
+- 9 rows are evolution answers with no outdated value, so the judge gives no stale verdict there. The author marked 2 of them (rows 37, 63: the current value 5 given for both periods) as wrong period.
+- Rules the author applied: an invented wrong number is not stale; an older value or a value in the wrong period is stale; a partly answered multi-value question is not correct.
+- Sample totals after the correction: 79 correct, 26 stale or wrong period.
+- Reading: on dev the judge agrees with a human on every sampled answer. One auditor, 15 questions, repeated answers across conditions; the test audit repeats this check.
+
 ## Still open
-- **Human audit (author):** `annotations/judge_audit_ku_dev_env_qwen3-8b-v4.csv`, 112 answers (14 per condition). Do not open the `__KEY.json` file before finishing; it holds the judge's verdicts.
 - The test-set judge runs use exactly this configuration.

@@ -11,7 +11,9 @@ Rules enforced here:
 """
 import argparse
 import csv
+import hashlib
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -131,6 +133,36 @@ def get_labels(chat, rec, top20, mode, cache_dir):
     return out
 
 
+# ---------------- provenance ----------------
+def _git(*args):
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
+def write_manifest(out_dir, lab_dir, a, chat, started, stats):
+    """Provenance (AGENTS.md): one entry per invocation, appended, so resumed runs keep their history. Logging only."""
+    gold_f = ROOT / "annotations/dev_candidates_for_annotation.csv"
+    f = out_dir / "manifest.json"
+    runs = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    runs = [r for r in runs if r["started"] != started]  # this invocation's entry is rewritten after each condition
+    runs.append({
+        "started": started, "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "commit": _git("rev-parse", "HEAD"), "src_dirty": bool(_git("status", "--porcelain", "src")),
+        "dataset": a.dataset, "split": a.split, "conditions": a.conds, "seeds": a.seeds, "backend": a.backend,
+        "tag": a.tag, "limit": a.limit, "prompt_version": PROMPT_VERSION,
+        "generator_model_requested": getattr(chat, "model", None), "models_reported": sorted(stats["models"]),
+        "base_url": getattr(chat, "base_url", None), "extra": getattr(chat, "extra", None),
+        "temperature": getattr(chat, "temperature", None), "max_tokens": getattr(chat, "max_tokens", None),
+        "gold_sheet_sha256": hashlib.sha256(gold_f.read_bytes()).hexdigest() if "D" in a.conds else None,
+        "output_dir": str(out_dir.relative_to(ROOT)), "label_cache_dir": str(lab_dir.relative_to(ROOT)),
+        "answers_written": stats["answers"], "gen_prompt_tokens": stats["prompt_tokens"],
+        "gen_completion_tokens": stats["completion_tokens"],
+    })
+    f.write_text(json.dumps(runs, indent=1), encoding="utf-8")
+
+
 # ---------------- main ----------------
 def main(argv=None):
     ap = argparse.ArgumentParser()
@@ -170,6 +202,8 @@ def main(argv=None):
     lab_dir = ROOT / "data/labels" / f"{a.dataset}_{a.split}_{a.backend}_{PROMPT_VERSION}"  # one cache per prompt version
     out_dir.mkdir(parents=True, exist_ok=True)
     lab_dir.mkdir(parents=True, exist_ok=True)
+    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    stats = {"answers": 0, "prompt_tokens": 0, "completion_tokens": 0, "models": set()}
 
     for seed in a.seeds:
         for cond in a.conds:
@@ -202,6 +236,11 @@ def main(argv=None):
                         "gen_latency_s": r["latency_s"], "wall_s": round(time.time() - t0, 3),
                         "model": r["model"], "prompt_version": PROMPT_VERSION,
                     }, ensure_ascii=False) + "\n")
+                    stats["answers"] += 1
+                    stats["prompt_tokens"] += r["prompt_tokens"]
+                    stats["completion_tokens"] += r["completion_tokens"]
+                    stats["models"].add(r["model"])
+            write_manifest(out_dir, lab_dir, a, chat, started, stats)  # after every condition, so a crash keeps the record
             print(f"done {cond} seed{seed} -> {fout.relative_to(ROOT)}")
 
 
