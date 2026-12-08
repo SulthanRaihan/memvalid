@@ -62,8 +62,8 @@ Left for a later review: when to create `FREEZE` and start test runs (after the 
 | Dev pilot v3 (15 q × 8 cond) | SUPERSEDED | 7b11a10 | prompts v3, Qwen3-8B fp16, vLLM 0.11.0 | 0 | `data/runs/ku_dev_env_qwen3-8b-v3/`, `data/labels/ku_dev_env_v3/` |
 | Dev mini-pilot v4 | SUPERSEDED | 80605fd | prompts v4 | 0 | `data/runs/ku_dev_env_qwen3-8b-v4-mini/` |
 | Dev pilot v4 (15 q × 8 cond) | DONE (exploratory; judge-scored, NR historical corrected) | outputs 80605fd, code 4e9adb2 | prompts v4, Qwen3-8B fp16, TP=2, enforce-eager | 0, 1, 2 | `data/runs/ku_dev_env_qwen3-8b-v4/`, `data/labels/ku_dev_env_v4/` |
-| Judge smoke test (v4-mini, 6 answers) | DONE | protocol 643cc43, code 6d4ed87 | `deepseek-v4-pro`, non-thinking (decision 13), LongMemEval KU prompt + j1 | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4-mini/` |
-| Judge on dev v4 (360) and v3 (120) | DONE (exploratory); human audit pending | protocol 643cc43, code 6d4ed87 | same | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4/`, `data/judged/ku_dev_env_qwen3-8b-v3/`, `experiments/judge-dev/analysis.md` |
+| Judge smoke test (v4-mini, 6 answers) | DONE | protocol e939360, code 3d03e16 | `deepseek-v4-pro`, non-thinking (decision 13), LongMemEval KU prompt + j1 | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4-mini/` |
+| Judge on dev v4 (360) and v3 (120) | DONE (exploratory); human audit pending | protocol e939360, code 3d03e16 | same | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4/`, `data/judged/ku_dev_env_qwen3-8b-v3/`, `experiments/judge-dev/analysis.md` |
 | Oracle D on dev | NOT RUN | — | gold R/T + intent_gold | 0, 1, 2 | — |
 | Test_v2 (B1–B3, B5, B6, C, C-pad, NR) | NOT RUN (locked) | — | — | 0, 1, 2 | — |
 | Historical probe (B5, B6, C, C-noIntent, NR) | NOT RUN (locked) | — | — | 0, 1, 2 | — |

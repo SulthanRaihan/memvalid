@@ -1,6 +1,6 @@
 # Judge on the dev pilots — analysis (EXPLORATORY, dev only)
 
-Protocol: `protocol.md` (commit 643cc43, before any judge call). Judge code at commit 6d4ed87, `src` clean.
+Protocol: `protocol.md` (commit e939360, before any judge call). Judge code at commit 3d03e16, `src` clean.
 Judge `deepseek-v4-pro` (the API reported this model for every call), non-thinking, temperature 0. Verdicts: `data/judged/<run>/judged_j1.jsonl`; provenance in `manifest.json` next to them.
 
 ## Run
