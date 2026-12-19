@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cek pertanyaan</title>
+<style>
+/* VOICE: calm, plain, a careful paper form for someone who has never seen the study
+   IDEA: an exam booklet: one question at the top of the page, numbered slips beneath it
+   PICTURE: the working list of messages is the picture
+   COLOUR and TYPE: white paper, ink, one teal for "done"; Source Sans 3
+   LAYOUT: one column, sticky question, large buttons */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#14171a);--card:light-dark(#fff,#1d2226);--ink:light-dark(#1b1f23,#e8eaec);
+--mute:light-dark(#5d6670,#9aa4ad);--line:light-dark(#d9d6cd,#333b42);--acc:light-dark(#0b6e69,#4fc3bb);--accbg:light-dark(#e2f3f1,#12312f);
+--warn:light-dark(#9a4a00,#f0b070);--b1:light-dark(#0b6e69,#4fc3bb);--b2:light-dark(#7a5a00,#e0c060);--b3:light-dark(#6b7280,#9aa4ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:34px;line-height:1.1;margin:8px 0 12px;text-wrap:balance}h2{font-size:22px;margin:26px 0 8px}h3{font-size:17px;margin:0 0 4px}
+p{margin:8px 0}.mute{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.top .r{display:flex;gap:8px;flex-wrap:wrap}
+.qbox{position:sticky;top:0;z-index:5;background:var(--accbg);border:1px solid var(--acc);border-radius:10px;padding:12px 16px;margin:12px 0}
+.qbox .q{font-size:21px;font-weight:600;line-height:1.25}
+.asks{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--acc);color:var(--bg);font-size:15px;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:var(--acc)}
+.msg{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.msg.done{border-left-color:var(--acc)}
+.msg .hd{display:flex;gap:10px;justify-content:space-between;color:var(--mute);font-size:15px;white-space:nowrap}
+.msg .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{text-align:left;padding:8px 12px}.opts button b{display:block}.opts button span{font-size:14px;color:var(--mute)}
+.opts button.on{border-width:2px;background:var(--accbg)}
+.opts button.o1.on{border-color:var(--b1)}.opts button.o2.on{border-color:var(--b2)}.opts button.o3.on{border-color:var(--b3)}
+.step{font-size:15px;font-weight:600;margin:10px 0 6px}
+.note{margin-top:10px}.note summary{cursor:pointer;color:var(--mute);font-size:15px}
+.nav{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.qs{display:flex;gap:6px;flex-wrap:wrap}.qs button{min-width:44px;padding:6px 10px}.qs button.cur{border-color:var(--acc);border-width:2px}.qs button.full{background:var(--accbg)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ex{border-left:4px solid var(--acc);padding:6px 12px;margin:8px 0;background:var(--accbg);border-radius:0 8px 8px 0}
+.warn{color:var(--warn);font-weight:600}
+textarea.out{height:160px;font:13px/1.4 ui-monospace,Menlo,monospace}
+@media(max-width:600px){h1{font-size:28px}.qbox .q{font-size:18px}}
+.opts button{text-align:center;font-weight:600}
+.ev{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}.ev b{font-size:15px;color:var(--mute)}.ev div{white-space:pre-wrap;overflow-wrap:anywhere}
+.ask{font-size:19px;font-weight:600;line-height:1.3;margin:4px 0}.ans{display:inline-block;background:var(--accbg);border:1px solid var(--acc);border-radius:8px;padding:4px 12px;margin:4px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const ROWS = /*DATA*/[];
+const KEY = "memvalid-probe-check-v1", app = document.getElementById("app");
+let S = { view: "start", name: "", i: 0, lab: {} };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const lab = r => S.lab[r.id] || {};
+const needNote = r => (lab(r).clear === "Tidak" || lab(r).right === "Tidak") && !(lab(r).note || "").trim();
+const done = r => lab(r).clear && lab(r).right && !needNote(r);
+const total = () => ROWS.filter(done).length;
+const q = s => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+const csv = () => "\ufeff" + [["question_id", "question", "answer", "clear", "right", "note", "annotator"], ...ROWS.map(r => [r.id, r.q, r.a, lab(r).clear, lab(r).right, lab(r).note, S.name])].map(x => x.map(q).join(",")).join("\r\n") + "\r\n";
+
+function start() {
+  return `<h1>Cek 38 pertanyaan</h1><p>Sekitar 30 menit. Boleh dicicil: jawabanmu tersimpan otomatis di browser ini.</p>
+  <div class="card"><p>Seseorang mengobrol dengan asisten AI, dan sebuah nilai berubah seiring waktu. Misalnya, jumlah koleksinya naik dari 17 menjadi 25.</p>
+   <p>Tiap pertanyaan menanyakan nilai yang berlaku <b>pada tanggal tertentu di masa lalu</b>, bukan nilai terbaru. Baca pesannya, lalu jawab:</p>
+   <p><b>1. Pertanyaannya jelas?</b> Ya = kamu paham maksudnya dan hanya ada satu jawaban yang mungkin.</p>
+   <p><b>2. Jawabannya benar?</b> Ya = sesuai dengan pesan pada tanggal yang ditanyakan.</p>
+   <p>Kalau memilih Tidak, tulis alasannya.</p></div>
+  <h2>Contoh</h2>
+  <div class="card"><div class="ev"><b>1 Maret</b><div>I have 3 cats.</div></div><div class="ev"><b>1 Juni</b><div>I now have 5 cats.</div></div>
+   <p class="ask">Back on March 1, how many cats did I have?</p>
+   <p>Jawaban "3" → <b>Ya</b>.<br>Jawaban "5" → <b>Tidak</b>, karena itu nilai bulan Juni.</p></div>
+  <p class="warn">Tolong kerjakan sendiri dan jangan pakai AI (ChatGPT, Claude, dll.). Kalau AI yang mengisi, hasilnya tidak bisa dipakai.</p>
+  <div class="card"><label for="nm"><b>Nama kamu</b></label><input type="text" id="nm" value="${esc(S.name)}" autocomplete="off"></div>
+  <div class="nav"><button class="primary" data-a="go">${Object.keys(S.lab).length ? "Lanjutkan" : "Mulai"}</button></div>`;
+}
+function task() {
+  const r = ROWS[S.i], l = lab(r);
+  const two = k => `<div class="opts">${["Ya", "Tidak"].map(v => `<button class="${v === "Ya" ? "o1" : "o2"} ${l[k] === v ? "on" : ""}" aria-pressed="${l[k] === v}" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div>`;
+  return `<div class="top"><span>${total()} dari ${ROWS.length} selesai</span><button data-a="start">Petunjuk</button></div>
+  <div class="bar"><i style="width:${total() / ROWS.length * 100}%"></i></div>
+  <div class="msg ${done(r) ? "done" : ""}"><div class="hd"><span>Pertanyaan ${S.i + 1} dari ${ROWS.length}</span></div>
+   ${r.ev.map(e => `<div class="ev"><b>${esc(e[0])}</b><div>${esc(e[1])}</div></div>`).join("")}</div>
+  <div class="card"><p class="mute">Pertanyaan</p><p class="ask">${esc(r.q)}</p><p class="mute">Jawaban</p><span class="ans">${esc(r.a)}</span>
+   <div class="step">1. Pertanyaannya jelas?</div>${two("clear")}
+   <div class="step">2. Jawabannya benar?</div>${two("right")}
+   <div class="step"><label for="note">Catatan <span id="need" class="warn">${needNote(r) ? "(tulis alasan memilih Tidak)" : ""}</span></label></div>
+   <textarea id="note" rows="2">${esc(l.note)}</textarea></div>
+  <div class="nav"><button data-a="prev" ${S.i ? "" : "disabled"}>Sebelumnya</button><button class="primary" data-a="next">${S.i < ROWS.length - 1 ? "Berikutnya" : "Selesai"}</button></div>
+  <h2>Semua pertanyaan</h2><div class="qs">${ROWS.map((x, i) => `<button data-i="${i}" class="${i === S.i ? "cur" : ""} ${done(x) ? "full" : ""}" aria-label="Pertanyaan ${i + 1}${done(x) ? ", selesai" : ""}">${i + 1}</button>`).join("")}</div>
+  <div class="nav"><span></span><button data-a="end">Kirim hasil</button></div>`;
+}
+function end() {
+  const left = ROWS.map((r, i) => done(r) ? 0 : i + 1).filter(Boolean);
+  return `<h1>Kirim hasil</h1>${left.length ? `<p class="warn">Belum lengkap: ${left.length} pertanyaan. Klik nomornya:</p><div class="qs">${left.map(n => `<button data-i="${n - 1}">${n}</button>`).join("")}</div>` : "<p>Semua sudah dijawab. Terima kasih!</p>"}
+  <div class="card"><p><b>Unduh file ini, lalu kirim ke Sulthan.</b></p><div class="nav"><button class="primary" data-a="dl">Unduh hasil</button><button data-a="cp">Salin teks</button></div>
+   <p class="mute" id="msg">Kalau unduhan tidak jalan, salin teksnya dan kirim lewat chat.</p><textarea class="out" id="out" readonly aria-label="Hasil"></textarea></div>
+  <div class="nav"><button data-a="back">Kembali</button></div>`;
+}
+function render(keep) {
+  const y = scrollY;
+  app.innerHTML = { start, task, end }[S.view]();
+  if (S.view === "end") document.getElementById("out").value = csv();
+  scrollTo(0, keep ? y : 0);
+}
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset, a = d.a;
+  if (d.k) { const id = ROWS[S.i].id; (S.lab[id] = S.lab[id] || {})[d.k] = d.v; save(); return render(true); }
+  if (d.i) { S.i = +d.i; S.view = "task"; }
+  else if (a === "go") { const n = document.getElementById("nm"); if (!n.value.trim()) return n.focus(); S.name = n.value.trim(); S.view = "task"; }
+  else if (a === "start" || a === "end") S.view = a;
+  else if (a === "back") S.view = "task";
+  else if (a === "prev") S.i--;
+  else if (a === "next") { if (S.i < ROWS.length - 1) S.i++; else S.view = "end"; }
+  else if (a === "dl") {
+    const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv;charset=utf-8" }));
+    l.download = "probe_check_hasil.csv"; document.body.appendChild(l); l.click(); l.remove(); return;
+  } else if (a === "cp") {
+    const o = document.getElementById("out"), m = t => { document.getElementById("msg").textContent = t; };
+    const old = () => { o.select(); m(document.execCommand("copy") ? "Tersalin." : "Gagal menyalin. Pilih teks di bawah dan salin sendiri."); };
+    if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(() => m("Tersalin."), old); else old();
+    return;
+  }
+  save(); render();
+});
+app.addEventListener("input", e => {
+  if (e.target.id === "nm") S.name = e.target.value.trim();
+  if (e.target.id === "note") { const r = ROWS[S.i]; (S.lab[r.id] = S.lab[r.id] || {}).note = e.target.value; document.getElementById("need").textContent = needNote(r) ? "(tulis alasan memilih Tidak)" : ""; }
+  save();
+});
+render();
+}
+</script>
+</body>
+</html>

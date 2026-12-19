@@ -33,7 +33,7 @@ Retrieve the top-20 user turns (bge-small-en-v1.5) → label intent, R and T wit
 | Set | Role | Size | State |
 |---|---|---|---|
 | LongMemEval-S knowledge-update | current / historical / evolution | dev 15, test_v2 52 | split frozen |
-| Historical probe | past state, derived from test records | 38 drafts | needs author + 2nd annotator |
+| Historical probe | past state, derived from test records | 38 | verified by author and 2nd annotator (2026-12-20); locked until FREEZE |
 | PersonaMem 32k subset | evolution / transfer, test only | 80 | built |
 
 Raw datasets are not in git. `data/processed/ku_records.jsonl` and `personamem_records.jsonl` are rebuilt from the original sources (`src/data.py`, `src/personamem.py`).

@@ -11,7 +11,7 @@
 - **Running:** nothing.
 - **Blocked:**
   - Oracle D: not run; nothing blocks it. Gold = blind labels plus one correction (decision 19).
-  - Historical probe: needs author verification, then the second annotator's check.
+  - Historical probe: 38/38 drafts verified by the author (2026-12-20). Second annotator's check done: 38/38 clear and correct (2026-12-20).
 - **Next:** see "This week's plan" below.
 - **Done when (current milestone M4, dev gold R/T):** 300/300 dev candidates labelled, the second annotator has labelled the 100-row sample, κ for R and T is reported, and disagreements are logged in `annotations/adjudication_log.md`.
 - **Updated:** 2026-12-20 by Claude (agent) for Sulthan Syafiq Raihan.
