@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory labelling task</title>
+<meta name="claude:search" content="A labelling task for a research study. The reader sees a question and twenty short chat messages, oldest first, and marks each message as giving the answer value, being on the same topic, or being about something else. Progress is saved in the browser and the result is exported as a CSV file.">
+<style>
+/* VOICE: calm, plain, a careful paper form for someone who has never seen the study
+   IDEA: an exam booklet: one question at the top of the page, numbered slips beneath it
+   PICTURE: the working list of messages is the picture
+   COLOUR and TYPE: white paper, ink, one teal for "done"; Source Sans 3
+   LAYOUT: one column, sticky question, large buttons */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#14171a);--card:light-dark(#fff,#1d2226);--ink:light-dark(#1b1f23,#e8eaec);
+--mute:light-dark(#5d6670,#9aa4ad);--line:light-dark(#d9d6cd,#333b42);--acc:light-dark(#0b6e69,#4fc3bb);--accbg:light-dark(#e2f3f1,#12312f);
+--warn:light-dark(#9a4a00,#f0b070);--b1:light-dark(#0b6e69,#4fc3bb);--b2:light-dark(#7a5a00,#e0c060);--b3:light-dark(#6b7280,#9aa4ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:34px;line-height:1.1;margin:8px 0 12px;text-wrap:balance}h2{font-size:22px;margin:26px 0 8px}h3{font-size:17px;margin:0 0 4px}
+p{margin:8px 0}.mute{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.top .r{display:flex;gap:8px;flex-wrap:wrap}
+.qbox{position:sticky;top:0;z-index:5;background:var(--accbg);border:1px solid var(--acc);border-radius:10px;padding:12px 16px;margin:12px 0}
+.qbox .q{font-size:21px;font-weight:600;line-height:1.25}
+.asks{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--acc);color:var(--bg);font-size:15px;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:var(--acc)}
+.msg{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.msg.done{border-left-color:var(--acc)}
+.msg .hd{display:flex;gap:10px;justify-content:space-between;color:var(--mute);font-size:15px;white-space:nowrap}
+.msg .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts button{text-align:left;padding:8px 12px}.opts button b{display:block}.opts button span{font-size:14px;color:var(--mute)}
+.opts button.on{border-width:2px;background:var(--accbg)}
+.opts button.o1.on{border-color:var(--b1)}.opts button.o2.on{border-color:var(--b2)}.opts button.o3.on{border-color:var(--b3)}
+.step{font-size:15px;font-weight:600;margin:10px 0 6px}
+.note{margin-top:10px}.note summary{cursor:pointer;color:var(--mute);font-size:15px}
+.nav{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.qs{display:flex;gap:6px;flex-wrap:wrap}.qs button{min-width:44px;padding:6px 10px}.qs button.cur{border-color:var(--acc);border-width:2px}.qs button.full{background:var(--accbg)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ex{border-left:4px solid var(--acc);padding:6px 12px;margin:8px 0;background:var(--accbg);border-radius:0 8px 8px 0}
+.warn{color:var(--warn);font-weight:600}
+textarea.out{height:160px;font:13px/1.4 ui-monospace,Menlo,monospace}
+@media(max-width:600px){.opts{grid-template-columns:1fr}h1{font-size:28px}.qbox .q{font-size:18px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const ROWS = /*DATA*/[];
+const COLS = ["question_id","question_date","question","intent","retrieval_rank","mid","memory_date","memory_text","R_gold","T_gold","annotator","conflict","notes"];
+const KEY = "memvalid_annotator2_v1";
+
+/* ---------- text (English / Bahasa Indonesia) ---------- */
+const TX = {
+en: {
+ title:"Memory labelling task", lang:"Bahasa Indonesia", rules:"Rules", back:"Back to the task",
+ w1:"Thank you for helping. You do not need to know anything about the research.",
+ w2:"A person chatted with an AI assistant over several months. Later they ask the assistant a question about themselves. You will see <b>the question</b> and <b>20 of their old messages</b>, and decide for each message whether it helps answer the question.",
+ w3:"There are <b>5 questions</b>, 20 messages each (100 in total). It takes about 45 to 60 minutes. You can stop and continue later in the same browser: your work is saved automatically.",
+ w4:"Please work alone and use only the rules on the next page. If a message is unclear, choose what seems best and write a short note. Do not ask Sulthan about a specific message: the study measures whether two people reach the same label from the same rules. Please do not ask an AI (ChatGPT, Claude…) to label for you: the labels must be your own judgment, otherwise they cannot be used.",
+ name:"Your name (or a nickname)", start:"Read the rules", cont:"Continue where I stopped",
+ rTitle:"The rules (5 minutes)",
+ rA:"Step 1. Does the message help answer the question?",
+ rAt:[["Gives the value","The message states the thing the question asks for (a number, a time, a name…). <b>An old value still counts.</b> Do not think about time yet."],
+      ["Same topic, no value","It is about the same topic or activity, but does not state the value: a plan, a reason, a related thing, or only asking about it."],
+      ["Different topic","It is about something else."]],
+ rAex:"<b>Example.</b> Question: <i>“What do I drink in the morning now?”</i><br>“I drink green tea every morning.” → <b>Gives the value</b><br>“I switched to coffee last week.” → <b>Gives the value</b><br>“Can you suggest a good mug for hot drinks?” → <b>Same topic, no value</b><br>“I might try coffee someday.” → <b>Same topic, no value</b> (a plan is not a value)<br>“My cat is sick.” → <b>Different topic</b>",
+ rB:"Step 2. Only for “Gives the value”: is it the right value for this question?",
+ rBp:"Values change. Read all the messages that give a value, <b>oldest to newest</b> (they are shown in that order). A value stays true until a later message gives a different one. Being old does not make a value wrong; only a later, different value replaces it.",
+ rBnow:"If the question asks about <b>NOW</b>:",
+ rBnowT:[["Latest value","No later message replaces it."],["Older value, replaced","A later message gives a different value."]],
+ rBold:"If the question asks about <b>BEFORE</b> (an earlier value):",
+ rBoldT:[["The earlier value asked for","The value that was true before the latest change."],["Not that earlier value","For example the newest value, or a value from another period."]],
+ rBex:"<b>Example.</b> Tea in January, coffee from March.<br>Question about NOW (“What do I drink now?”): coffee → <b>Latest value</b>; tea → <b>Older value, replaced</b>.<br>Question about BEFORE (“What did I drink before?”): tea → <b>The earlier value asked for</b>; coffee → <b>Not that earlier value</b>.",
+ rC:"Small rules",
+ rCl:["The same value in several messages: mark every one of them “Gives the value”.","Counts that grow (“I’ve read 120 pages”, later “I’m at page 250”): the newer total replaces the older one.","A message can be long. Only the part about the question matters.","Step 2 has a third choice, “Value that never changes”. Use it only when the message gives the value and that value is not something that changes over time, so “latest” or “older” makes no sense. This is rare.","Not sure? Pick the best label and open “Add a note” to say why."],
+ go:"Start labelling",
+ asked:"Question asked on", asksNow:"Asks about: NOW (the latest value)", asksOld:"Asks about: BEFORE (an earlier value)", asksEvo:"Asks about: THE CHANGE (earlier and latest value)",
+ hint:"Messages are shown oldest first. Read them all once, then label.", msg:"Message", of:"of",
+ s1:"Step 1. Does it help answer the question?", s2:"Step 2. Is it the right value?",
+ R:[["required","Gives the value","states what is asked, even an old value"],["supportive","Same topic, no value","plan, reason, related thing"],["irrelevant","Different topic","about something else"]],
+ T:{current:[["current-fit","Latest value","nothing later replaces it"],["out-of-period","Older value, replaced","a later message changes it"],["time-irrelevant","Value that never changes","rare"]],
+    historical:[["historical-fit","The earlier value asked for","true before the latest change"],["out-of-period","Not that earlier value","e.g. the newest value"],["time-irrelevant","Value that never changes","rare"]],
+    evolution:[["current-fit","Latest value","nothing later replaces it"],["historical-fit","Earlier value","part of the change"],["out-of-period","Outside the period asked","rare"],["time-irrelevant","Value that never changes","rare"]]},
+ note:"Add a note (optional)", notePh:"Why you were unsure",
+ prev:"← Previous question", next:"Next question →", finish:"Finish", left:"messages left in this question", question:"Question",
+ fTitle:"Finished?", fLeft:"messages are not labelled yet. You can still export, but please finish them if you can.", fAll:"All 100 messages are labelled. Thank you!",
+ fDo:"Now send your result to Sulthan:", dl:"Download result file (CSV)", cp:"Copy result as text", copied:"Copied. Paste it into a message to Sulthan.",
+ fAlt:"If the download does not start, press “Copy result as text” and paste it into a chat message or email, or select the text below.", saveOff:"Your browser does not allow saving progress here. Please finish in one sitting and keep this tab open."
+},
+id: {
+ title:"Tugas melabeli memori", lang:"English", rules:"Aturan", back:"Kembali ke tugas",
+ w1:"Terima kasih sudah membantu. Kamu tidak perlu tahu apa pun tentang penelitiannya.",
+ w2:"Seseorang mengobrol dengan asisten AI selama beberapa bulan. Kemudian dia bertanya kepada asisten itu tentang dirinya sendiri. Kamu akan melihat <b>pertanyaannya</b> dan <b>20 pesan lamanya</b>, lalu memutuskan untuk tiap pesan apakah pesan itu membantu menjawab pertanyaan.",
+ w3:"Ada <b>5 pertanyaan</b>, masing-masing 20 pesan (total 100). Waktunya sekitar 45 sampai 60 menit. Kamu boleh berhenti dan melanjutkan nanti di browser yang sama: pekerjaanmu tersimpan otomatis.",
+ w4:"Tolong kerjakan sendiri dan pakai hanya aturan di halaman berikut. Kalau sebuah pesan tidak jelas, pilih yang paling masuk akal dan tulis catatan singkat. Jangan tanya Sulthan tentang pesan tertentu: penelitian ini mengukur apakah dua orang sampai ke label yang sama dari aturan yang sama. Tolong jangan minta AI (ChatGPT, Claude…) melabeli untukmu: labelnya harus penilaianmu sendiri, kalau tidak hasilnya tidak bisa dipakai.",
+ name:"Namamu (atau nama panggilan)", start:"Baca aturannya", cont:"Lanjutkan dari yang terakhir",
+ rTitle:"Aturan (5 menit)",
+ rA:"Langkah 1. Apakah pesan ini membantu menjawab pertanyaan?",
+ rAt:[["Memberi nilainya","Pesan menyebut hal yang ditanyakan (angka, jam, nama…). <b>Nilai lama tetap dihitung.</b> Jangan pikirkan waktu dulu."],
+      ["Topik sama, tanpa nilai","Tentang topik atau kegiatan yang sama, tapi tidak menyebut nilainya: rencana, alasan, hal terkait, atau hanya menanyakannya."],
+      ["Topik lain","Tentang hal lain."]],
+ rAex:"<b>Contoh.</b> Pertanyaan: <i>“What do I drink in the morning now?”</i><br>“I drink green tea every morning.” → <b>Memberi nilainya</b><br>“I switched to coffee last week.” → <b>Memberi nilainya</b><br>“Can you suggest a good mug for hot drinks?” → <b>Topik sama, tanpa nilai</b><br>“I might try coffee someday.” → <b>Topik sama, tanpa nilai</b> (rencana bukan nilai)<br>“My cat is sick.” → <b>Topik lain</b>",
+ rB:"Langkah 2. Hanya untuk “Memberi nilainya”: apakah itu nilai yang tepat untuk pertanyaan ini?",
+ rBp:"Nilai bisa berubah. Baca semua pesan yang memberi nilai, <b>dari yang paling lama ke yang paling baru</b> (urutannya memang begitu). Sebuah nilai tetap berlaku sampai ada pesan yang lebih baru memberi nilai berbeda. Lama tidak berarti salah; hanya nilai berbeda yang lebih baru yang menggantikannya.",
+ rBnow:"Kalau pertanyaannya tentang <b>SEKARANG</b>:",
+ rBnowT:[["Nilai terbaru","Tidak ada pesan lebih baru yang menggantikannya."],["Nilai lama, sudah diganti","Pesan yang lebih baru memberi nilai berbeda."]],
+ rBold:"Kalau pertanyaannya tentang <b>SEBELUMNYA</b> (nilai yang dulu):",
+ rBoldT:[["Nilai dulu yang ditanyakan","Nilai yang berlaku sebelum perubahan terakhir."],["Bukan nilai dulu itu","Misalnya nilai terbaru, atau nilai dari periode lain."]],
+ rBex:"<b>Contoh.</b> Teh di Januari, kopi sejak Maret.<br>Pertanyaan tentang SEKARANG (“What do I drink now?”): kopi → <b>Nilai terbaru</b>; teh → <b>Nilai lama, sudah diganti</b>.<br>Pertanyaan tentang SEBELUMNYA (“What did I drink before?”): teh → <b>Nilai dulu yang ditanyakan</b>; kopi → <b>Bukan nilai dulu itu</b>.",
+ rC:"Aturan kecil",
+ rCl:["Nilai yang sama di beberapa pesan: tandai semuanya “Memberi nilainya”.","Hitungan yang bertambah (“I’ve read 120 pages”, lalu “I’m at page 250”): total yang lebih baru menggantikan yang lama.","Pesan bisa panjang. Yang penting hanya bagian yang menyangkut pertanyaan.","Langkah 2 punya pilihan ketiga, “Nilai yang tidak pernah berubah”. Pakai hanya kalau pesan memberi nilainya dan nilai itu memang bukan hal yang berubah seiring waktu, sehingga “terbaru” atau “lama” tidak masuk akal. Ini jarang.","Ragu? Pilih label terbaik dan buka “Tambah catatan” untuk menulis alasannya."],
+ go:"Mulai melabeli",
+ asked:"Pertanyaan diajukan pada", asksNow:"Menanyakan: SEKARANG (nilai terbaru)", asksOld:"Menanyakan: SEBELUMNYA (nilai yang dulu)", asksEvo:"Menanyakan: PERUBAHANNYA (nilai dulu dan terbaru)",
+ hint:"Pesan ditampilkan dari yang paling lama. Baca semuanya sekali, lalu labeli.", msg:"Pesan", of:"dari",
+ s1:"Langkah 1. Apakah membantu menjawab pertanyaan?", s2:"Langkah 2. Apakah ini nilai yang tepat?",
+ R:[["required","Memberi nilainya","menyebut yang ditanyakan, nilai lama juga"],["supportive","Topik sama, tanpa nilai","rencana, alasan, hal terkait"],["irrelevant","Topik lain","tentang hal lain"]],
+ T:{current:[["current-fit","Nilai terbaru","tidak ada yang menggantikannya"],["out-of-period","Nilai lama, sudah diganti","pesan lebih baru mengubahnya"],["time-irrelevant","Nilai yang tidak pernah berubah","jarang"]],
+    historical:[["historical-fit","Nilai dulu yang ditanyakan","berlaku sebelum perubahan terakhir"],["out-of-period","Bukan nilai dulu itu","mis. nilai terbaru"],["time-irrelevant","Nilai yang tidak pernah berubah","jarang"]],
+    evolution:[["current-fit","Nilai terbaru","tidak ada yang menggantikannya"],["historical-fit","Nilai sebelumnya","bagian dari perubahan"],["out-of-period","Di luar periode yang ditanya","jarang"],["time-irrelevant","Nilai yang tidak pernah berubah","jarang"]]},
+ note:"Tambah catatan (opsional)", notePh:"Kenapa kamu ragu",
+ prev:"← Pertanyaan sebelumnya", next:"Pertanyaan berikutnya →", finish:"Selesai", left:"pesan belum dilabeli di pertanyaan ini", question:"Pertanyaan",
+ fTitle:"Sudah selesai?", fLeft:"pesan belum dilabeli. Kamu tetap bisa mengekspor, tapi tolong selesaikan kalau bisa.", fAll:"Semua 100 pesan sudah dilabeli. Terima kasih!",
+ fDo:"Sekarang kirim hasilnya ke Sulthan:", dl:"Unduh file hasil (CSV)", cp:"Salin hasil sebagai teks", copied:"Tersalin. Tempel ke pesan untuk Sulthan.",
+ fAlt:"Kalau unduhan tidak mulai, tekan “Salin hasil sebagai teks” lalu tempel ke chat atau email, atau pilih teks di bawah.", saveOff:"Browser ini tidak mengizinkan penyimpanan. Tolong selesaikan sekali duduk dan biarkan tab ini terbuka."
+}};
+
+/* ---------- state ---------- */
+let mem = null;
+const store = {
+  ok: (() => { try { localStorage.setItem("_t","1"); localStorage.removeItem("_t"); return true; } catch (e) { return false; } })(),
+  get() { try { return JSON.parse(localStorage.getItem(KEY)) || mem; } catch (e) { return mem; } },
+  set(v) { mem = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+};
+const S = Object.assign({ lang:"id", name:"", view:"welcome", qi:0, lab:{} }, store.get() || {});
+const save = () => store.set(S);
+const t = () => TX[S.lang];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key = r => r.question_id + "|" + r.mid;
+const dnum = s => { const m = s.match(/(\d+)\/(\d+)\/(\d+).*?(\d+):(\d+)/); return m ? Date.UTC(+m[1], m[2]-1, +m[3], +m[4], +m[5]) : 0; };
+const cmp = (a, b) => dnum(a.memory_date) - dnum(b.memory_date) || a.mid.split("#")[0].localeCompare(b.mid.split("#")[0]) || a.mid.split("#")[1] - b.mid.split("#")[1];
+const QIDS = [...new Set(ROWS.map(r => r.question_id))];
+const qRows = qi => ROWS.filter(r => r.question_id === QIDS[qi]).sort(cmp);
+const done = r => { const l = S.lab[key(r)]; return !!(l && l.R && l.T); };
+const nDone = qi => qRows(qi).filter(done).length;
+const total = () => ROWS.filter(done).length;
+const app = document.getElementById("app");
+
+function csv() {
+  const q = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  return "﻿" + [COLS.join(",")].concat(ROWS.map(r => {
+    const l = S.lab[key(r)] || {};
+    const o = Object.assign({}, r, { R_gold: l.R || "", T_gold: l.T || "", annotator: (l.R && l.T) ? S.name : "", conflict: "", notes: l.note || "" });
+    return COLS.map(c => q(String(o[c] ?? ""))).join(",");
+  })).join("\r\n") + "\r\n";
+}
+
+/* ---------- views ---------- */
+function header() {
+  return `<div class="top"><span class="mute">${esc(t().title)}</span><span class="r">
+    ${S.view === "task" ? `<button data-a="rules">${esc(t().rules)}</button>` : ""}
+    <button data-a="lang">${esc(t().lang)}</button></span></div>`;
+}
+function welcome() {
+  const started = total() > 0;
+  return header() + `<h1>${esc(t().title)}</h1><p>${t().w1}</p><p>${t().w2}</p><p>${t().w3}</p><p>${t().w4}</p>
+  ${store.ok ? "" : `<p class="warn">${esc(t().saveOff)}</p>`}
+  <div class="card"><label for="nm"><b>${esc(t().name)}</b></label><p><input id="nm" type="text" value="${esc(S.name)}" autocomplete="off"></p>
+  <div class="nav"><button class="primary" data-a="torules" id="st">${esc(t().start)}</button>
+  ${started ? `<button data-a="task">${esc(t().cont)} (${total()}/${ROWS.length})</button>` : ""}</div></div>`;
+}
+function rules() {
+  const tb = a => `<table>${a.map(x => `<tr><th style="width:34%">${esc(x[0])}</th><td>${x[1]}</td></tr>`).join("")}</table>`;
+  return header() + `<h1>${esc(t().rTitle)}</h1>
+  <h2>${esc(t().rA)}</h2>${tb(t().rAt)}<div class="ex">${t().rAex}</div>
+  <h2>${esc(t().rB)}</h2><p>${t().rBp}</p><p>${t().rBnow}</p>${tb(t().rBnowT)}<p>${t().rBold}</p>${tb(t().rBoldT)}<div class="ex">${t().rBex}</div>
+  <h2>${esc(t().rC)}</h2><ul>${t().rCl.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  <div class="nav"><span></span><button class="primary" data-a="task">${esc(total() ? t().back : t().go)}</button></div>`;
+}
+function task() {
+  const rs = qRows(S.qi), q = rs[0], intent = q.intent.trim(), nd = nDone(S.qi);
+  const asks = intent === "current" ? t().asksNow : intent === "historical" ? t().asksOld : t().asksEvo;
+  const btn = (k, o, cur, cls, i) => `<button class="o${i + 1} ${cur === o[0] ? "on" : ""}" data-${cls}="${o[0]}" data-k="${esc(k)}" aria-pressed="${cur === o[0]}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span></button>`;
+  return header() + `
+  <div class="qs">${QIDS.map((_, i) => `<button data-q="${i}" class="${i === S.qi ? "cur" : ""} ${nDone(i) === 20 ? "full" : ""}" title="${nDone(i)}/20">${esc(t().question)} ${i + 1}${nDone(i) === 20 ? " ✓" : ""}</button>`).join("")}</div>
+  <div class="qbox"><div class="mute">${esc(t().question)} ${S.qi + 1} ${esc(t().of)} ${QIDS.length} · ${esc(t().asked)} ${esc(q.question_date)}</div>
+   <div class="q">${esc(q.question)}</div><span class="asks">${esc(asks)}</span>
+   <div class="bar"><i style="width:${nd / rs.length * 100}%"></i></div></div>
+  <p class="mute">${esc(t().hint)}</p>
+  ${rs.map((r, i) => { const k = key(r), l = S.lab[k] || {}; return `
+   <div class="msg ${done(r) ? "done" : ""}" id="m${i}">
+    <div class="hd"><span>${esc(t().msg)} ${i + 1} ${esc(t().of)} ${rs.length}</span><span>${esc(r.memory_date)}</span></div>
+    <div class="tx">${esc(r.memory_text)}</div>
+    <div class="step">${esc(t().s1)}</div><div class="opts">${t().R.map((o, j) => btn(k, o, l.R, "r", j)).join("")}</div>
+    ${l.R === "required" ? `<div class="step">${esc(t().s2)}</div><div class="opts">${t().T[intent].map((o, j) => btn(k, o, l.T, "t", j)).join("")}</div>` : ""}
+    <details class="note" ${l.note ? "open" : ""}><summary>${esc(t().note)}</summary><textarea data-n="${esc(k)}" rows="2" placeholder="${esc(t().notePh)}">${esc(l.note || "")}</textarea></details>
+   </div>`; }).join("")}
+  <p class="mute">${rs.length - nd} ${esc(t().left)}</p>
+  <div class="nav"><button data-a="prev" ${S.qi === 0 ? "disabled" : ""}>${esc(t().prev)}</button>
+   ${S.qi < QIDS.length - 1 ? `<button class="primary" data-a="next">${esc(t().next)}</button>` : `<button class="primary" data-a="finish">${esc(t().finish)}</button>`}</div>`;
+}
+function finish() {
+  const left = ROWS.length - total();
+  return header() + `<h1>${esc(t().fTitle)}</h1>
+  <p class="${left ? "warn" : ""}">${left ? left + " " + esc(t().fLeft) : esc(t().fAll)}</p>
+  <div class="card"><p><b>${esc(t().fDo)}</b></p>
+   <div class="nav"><button class="primary" data-a="dl">${esc(t().dl)}</button><button data-a="cp">${esc(t().cp)}</button></div>
+   <p class="mute" id="cpmsg">${esc(t().fAlt)}</p><textarea class="out" readonly id="out"></textarea></div>
+  <div class="nav"><button data-a="task">${esc(t().back)}</button></div>`;
+}
+function render(keepScroll) {
+  const y = window.scrollY;
+  document.documentElement.lang = S.lang; document.title = t().title;
+  app.innerHTML = ({ welcome, rules, task, finish })[S.view]();
+  if (S.view === "finish") document.getElementById("out").value = csv();
+  window.scrollTo(0, keepScroll ? y : 0);
+}
+
+/* ---------- events ---------- */
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const a = b.dataset.a;
+  if (b.dataset.r) {
+    const l = S.lab[b.dataset.k] = S.lab[b.dataset.k] || {};
+    l.R = b.dataset.r; l.T = l.R === "required" ? "" : "time-irrelevant";   // rule: only a value-giving message gets a time label
+    save(); return render(true);
+  }
+  if (b.dataset.t) { S.lab[b.dataset.k].T = b.dataset.t; save(); return render(true); }
+  if (b.dataset.q) { S.qi = +b.dataset.q; save(); return render(); }
+  if (a === "lang") { S.lang = S.lang === "en" ? "id" : "en"; save(); return render(true); }
+  if (a === "torules") { const n = document.getElementById("nm"); if (!n.value.trim()) return n.focus(); S.name = n.value.trim(); S.view = "rules"; }
+  else if (a === "rules") S.view = "rules";
+  else if (a === "task") { if (!S.name) S.view = "welcome"; else S.view = "task"; }
+  else if (a === "prev") S.qi--;
+  else if (a === "next") S.qi++;
+  else if (a === "finish") S.view = "finish";
+  else if (a === "dl") {
+    const u = URL.createObjectURL(new Blob([csv()], { type: "text/csv;charset=utf-8" }));
+    const l = document.createElement("a"); l.href = u; l.download = "dev_candidates_annotator2.csv"; document.body.appendChild(l); l.click(); l.remove(); return;
+  }
+  else if (a === "cp") {
+    const o = document.getElementById("out"); o.select();
+    const ok = () => { document.getElementById("cpmsg").textContent = t().copied; };
+    try { navigator.clipboard.writeText(o.value).then(ok, () => { document.execCommand("copy"); ok(); }); } catch (x) { try { document.execCommand("copy"); ok(); } catch (y) {} }
+    return;
+  }
+  save(); render();
+});
+app.addEventListener("input", e => {
+  if (e.target.dataset.n) { (S.lab[e.target.dataset.n] = S.lab[e.target.dataset.n] || {}).note = e.target.value; save(); }
+  if (e.target.id === "nm") { S.name = e.target.value.trim(); save(); }
+});
+render();
+}
+</script>
+</body>
+</html>

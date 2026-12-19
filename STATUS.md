@@ -7,14 +7,14 @@
   - Method frozen: tag `prompts-v4-frozen`
   - Blind judge on dev v3/v4 (deepseek-v4-pro, non-thinking): `experiments/judge-dev/analysis.md`. Agrees with the keyword scorer except on 10e09553, where the judge is right; NR historical corrected to 0/6
   - Human audit of the judge on dev (author, 112 answers): agreement 111/112 correct and 102/103 stale as first entered, full agreement after one corrected entry slip: `experiments/judge-dev/analysis.md`
+  - Inter-annotator agreement on the 100-row sample (author's blind labels vs Nathan): R κ 0.910 (97/100), T 100/100 (10 informative rows): `annotations/adjudication_log.md`
 - **Running:** nothing.
 - **Blocked:**
-  - Oracle D: unblocked. Dev gold R/T is complete and adjudicated (300/300, `annotations/adjudication_log.md`); not run yet.
-  - Second annotator: not found yet (author, later). Blocks κ for R/T and the probe check.
-  - Historical probe: needs author verification and the second annotator.
+  - Oracle D: not run; nothing blocks it. Gold = blind labels plus one correction (decision 19).
+  - Historical probe: needs author verification, then the second annotator's check.
 - **Next:** see "This week's plan" below.
 - **Done when (current milestone M4, dev gold R/T):** 300/300 dev candidates labelled, the second annotator has labelled the 100-row sample, κ for R and T is reported, and disagreements are logged in `annotations/adjudication_log.md`.
-- **Updated:** 2026-12-07 by Claude (agent) for Sulthan Syafiq Raihan.
+- **Updated:** 2026-12-20 by Claude (agent) for Sulthan Syafiq Raihan.
 
 ## This week's plan (week of 2026-11-30)
 Kept small on purpose. Review at the end of the week.
@@ -43,7 +43,9 @@ Kept small on purpose. Review at the end of the week.
 | # | Who | Task | State |
 |---|---|---|---|
 | 1 | author | Judge audit: 112 answers (was 6f) | done 2026-12-07: correct 111/112, stale 102/103 as first entered; 112/112 and 103/103 after the author corrected one entry slip (row 99) |
-| 2 | author | Find the second annotator; give them `dev_candidates_annotator2.csv` and the v0.3 guideline (was 5) | open |
+| 2 | author | Find the second annotator; give them `dev_candidates_annotator2.csv` and the v0.3 guideline (was 5) | done 2026-12-20: Nathan, 100/100 rows |
+| 2b | agent | Plain-language kit for the second annotator: `annotations/annotator2/index.html` (EN/ID, autosave, CSV export) and `labelling_sheet.xlsx`, built by `annotations/build_annotator2_kit.py` | built and tested 2026-12-08; used |
+| 2c | author | Keep or revisit the round 2 gold, before oracle D | done 2026-12-20: blind labels restored (decision 19) |
 | 3 | agent | Run `manifest.json` in `src/run.py`, logging only (was 7) | done 2026-12-07 (author's OK): one entry per invocation with commit, config, seeds, models, paths, token counts, gold-sheet hash for D. Writer unit-tested; full mock run not possible on this machine (`data/processed/ku_records.jsonl` is not here) |
 | 4 | agent + author | Oracle D on dev with the adjudicated gold (decision 18): agent prepares the run, the generator runs on Kaggle (author) | after item 3 |
 

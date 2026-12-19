@@ -1,8 +1,10 @@
 """Inter-annotator agreement on the dev R/T sample: raw agreement and Cohen's kappa, separately for R and T.
 
   python annotations/rt_agreement.py
-Compares dev_candidates_annotator2.csv with the same (question_id, mid) rows of dev_candidates_for_annotation.csv,
-and lists every disagreement for the adjudication log.
+Compares dev_candidates_annotator2.csv with the author's blind labels (dev_candidates_blind_pass.csv, decision 18) and
+lists every disagreement for the adjudication log. Also prints agreement with the adjudicated gold, for reference.
+T is reported twice: annotator 2's tool fills time-irrelevant for every non-required row, so only the rows that
+either annotator marked required are informative for T.
 """
 import csv
 from collections import Counter
@@ -24,16 +26,26 @@ def kappa(a, b):
     return po, (po - pe) / (1 - pe) if pe < 1 else float("nan")
 
 
-one, two = load("dev_candidates_for_annotation.csv"), load("dev_candidates_annotator2.csv")
-keys = [k for k in two if all(two[k][c].strip() and one[k][c].strip() for c in ("R_gold", "T_gold"))]
-print(f"{len(keys)}/{len(two)} sample rows labelled by both annotators")
-if keys:
-    for c in ("R_gold", "T_gold"):
-        po, k = kappa([one[x][c].strip() for x in keys], [two[x][c].strip() for x in keys])
-        print(f"{c[0]}: raw agreement {po:.3f}, Cohen's kappa {k:.3f}")
-    print("\nDisagreements (question_id, mid: annotator1 vs annotator2):")
-    for x in keys:
-        a = (one[x]["R_gold"].strip(), one[x]["T_gold"].strip())
-        b = (two[x]["R_gold"].strip(), two[x]["T_gold"].strip())
-        if a != b:
-            print(f"  {x[0]} {x[1]}: {a} vs {b}")
+two = load("dev_candidates_annotator2.csv")
+
+
+def report(title, one, show):
+    keys = [k for k in two if all(two[k][c].strip() and one[k][c].strip() for c in ("R_gold", "T_gold"))]
+    print(f"\n{title}: {len(keys)}/{len(two)} sample rows labelled by both")
+    if not keys:
+        return
+    req = [k for k in keys if "required" in (one[k]["R_gold"].strip(), two[k]["R_gold"].strip())]
+    for name, c, ks in (("R", "R_gold", keys), ("T, all rows", "T_gold", keys), ("T, required by either", "T_gold", req)):
+        if ks:
+            po, k = kappa([one[x][c].strip() for x in ks], [two[x][c].strip() for x in ks])
+            print(f"  {name}: n {len(ks)}, raw agreement {po:.3f}, Cohen's kappa {k:.3f}")
+    if show:
+        print("  Disagreements (question_id, mid: annotator1 vs annotator2):")
+        for x in keys:
+            a, b = [(d[x]["R_gold"].strip(), d[x]["T_gold"].strip()) for d in (one, two)]
+            if a != b:
+                print(f"    {x[0]} {x[1]}: {a} vs {b}")
+
+
+report("Author, blind labels (the reported agreement)", load("dev_candidates_blind_pass.csv"), True)
+report("Adjudicated gold (reference only)", load("dev_candidates_for_annotation.csv"), False)
