@@ -1,0 +1,41 @@
+[
+ {
+  "started": "2026-12-20T15:23:18+0000",
+  "finished": "2026-12-20T15:25:29+0000",
+  "commit": "d094524149f36a42d28d39b4d2b535b9a513c0f5",
+  "src_dirty": false,
+  "dataset": "ku",
+  "split": "dev",
+  "conditions": [
+   "C",
+   "D"
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "backend": "env",
+  "tag": "qwen3-8b-oracle-d",
+  "limit": 0,
+  "prompt_version": "v4",
+  "generator_model_requested": "Qwen/Qwen3-8B",
+  "models_reported": [
+   "Qwen/Qwen3-8B"
+  ],
+  "base_url": "http://localhost:8000/v1",
+  "extra": {
+   "chat_template_kwargs": {
+    "enable_thinking": false
+   }
+  },
+  "temperature": 0.0,
+  "max_tokens": 1024,
+  "gold_sheet_sha256": "6c5e4c0a8f65aac88f58aa625845c22e86881765c7351d3c7993f64ebfc12267",
+  "output_dir": "data/runs/ku_dev_env_qwen3-8b-oracle-d",
+  "label_cache_dir": "data/labels/ku_dev_env_v4",
+  "answers_written": 90,
+  "gen_prompt_tokens": 40206,
+  "gen_completion_tokens": 1178
+ }
+]

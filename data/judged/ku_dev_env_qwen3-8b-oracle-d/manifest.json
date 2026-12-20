@@ -1,0 +1,31 @@
+[
+ {
+  "started": "2026-12-20T23:29:09+0800",
+  "finished": "2026-12-20T23:33:17+0800",
+  "commit": "d094524149f36a42d28d39b4d2b535b9a513c0f5",
+  "src_dirty": false,
+  "backend": "env",
+  "shuffle_seed": 0,
+  "judge_model_requested": "deepseek-v4-pro",
+  "judge_models_reported": [
+   "deepseek-v4-pro"
+  ],
+  "base_url": "https://api.deepseek.com",
+  "extra": {
+   "thinking": {
+    "type": "disabled"
+   }
+  },
+  "temperature": 0.0,
+  "max_tokens": 10,
+  "judge_prompt_version": "j1",
+  "input": "data/runs/ku_dev_env_qwen3-8b-oracle-d",
+  "output": "data/judged/ku_dev_env_qwen3-8b-oracle-d/judged_j1.jsonl",
+  "usage_this_invocation": {
+   "calls": 174,
+   "prompt_tokens": 22624,
+   "completion_tokens": 174,
+   "empty_replies": 0
+  }
+ }
+]
