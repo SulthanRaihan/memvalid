@@ -66,8 +66,8 @@ def load_old_values():
 
 def load_probe_new_values():
     """For wrong-period on the probe, the 'outdated' value is the NEW (current) answer from LongMemEval."""
-    from .data import load_jsonl
-    return {r["question_id"] + "_hist": r["answer"] for r in load_jsonl()}
+    p = ROOT / "annotations/old_value_sheet.csv"  # new_answer_dataset = LongMemEval's answer, so no raw data is needed
+    return {r["question_id"] + "_hist": r["new_answer_dataset"].strip() for r in csv.DictReader(p.open(encoding="utf-8-sig"))}
 
 
 def write_manifest(out_dir, a, run_dir, out_f, judge, started, tok, models):

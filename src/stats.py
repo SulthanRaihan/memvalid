@@ -30,6 +30,27 @@ def mcnemar_exact(a, b):
     return {"n": len(q), "a_only": n10, "b_only": n01, "p": p}
 
 
+def tango_ci(a_only, b_only, n, z=1.959963984540054):
+    """Tango (1998) score CI for a paired difference of proportions (a_only - b_only) / n. Analytic check on the bootstrap,
+    which is too narrow when few pairs differ (no discordant pair gives the interval [0, 0])."""
+    def stat(delta):
+        qb = -a_only - b_only + (2 * n - a_only + b_only) * delta
+        qc = -b_only * delta * (1 - delta)
+        p21 = ((qb * qb - 8 * n * qc) ** 0.5 - qb) / (4 * n)
+        var = n * (2 * p21 + delta * (1 - delta))
+        num = a_only - b_only - n * delta
+        return num / var ** 0.5 if var > 1e-15 else (0.0 if abs(num) < 1e-12 else float("inf") if num > 0 else float("-inf"))
+
+    def solve(target, lo, hi):  # stat decreases in delta
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if stat(mid) > target else (lo, mid)
+        return (lo + hi) / 2
+
+    d = (a_only - b_only) / n
+    return solve(z, -1.0, d), solve(-z, d, 1.0)
+
+
 if __name__ == "__main__":
     # self-check on synthetic data
     a = {i: 1 for i in range(40)}

@@ -43,3 +43,11 @@ Dev results v1–v4 are reported as **development/pilot** results (optimistic by
 - **Why:** d2 says the three runs use "seeds 1–3" with run 0 as the primary result, while A2 says "seeds 0–2". The two texts disagree; the code and dev pilot v4 follow A2.
 - **Rule:** the three runs per condition are seed 0 = retrieval order (the primary result) and seeds 1 and 2 = presentation order shuffled (B1, B3, B5, C-pad only; other conditions repeat seed 0's evidence). Across-seed variance is reported for the shuffled conditions only.
 - **No code change.** This is `src/conditions.py` as frozen under A2. Decided by the author on the agent's recommendation (decision 9 in `PROJECT.md`). No test output exists at the time of this decision.
+
+## Addendum A4 (2026-12-21): PersonaMem letter parsing
+Approved by the author on 2026-12-21. Scoring only: prompts and method are unchanged. No PersonaMem output exists at the time of this change.
+- **Why:** the parser in `src/score_mc.py` took a first word for the answer: "I think (b)" was read as (i), "A good choice is (c)" as (a).
+- **Only an explicitly stated letter counts:** a single letter in brackets anywhere, so "(b)" and "I think (b)" are both B; or a reply that is only a letter or starts with "b)", "b." or "b:".
+- **Explanations are never used to guess a choice.** A reply that describes an option without its letter has no identifiable choice.
+- **Ambiguous:** two or more different letters in brackets, for example "(a) or (b)", also has no identifiable choice, even if one of them comes first.
+- **Handling:** such replies get their own status, `unreadable`, separate from `incorrect`. Accuracy is the number correct out of all questions, so an unreadable reply earns no credit and no question drops out. The number of unreadable replies is always reported, together with the accuracy among readable replies.

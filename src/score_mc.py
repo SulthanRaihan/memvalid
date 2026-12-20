@@ -8,12 +8,17 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-LETTER = re.compile(r"\(\s*([a-z])\s*\)|^\s*([a-z])[\).:\s]", re.I)
+PAREN = re.compile(r"\(\s*([a-z])\s*\)", re.I)               # "(b)" anywhere: the format the prompt asks for
+BARE = re.compile(r"^[\s*]*([a-z])\s*(?:[).:*]|$)", re.I)    # otherwise "b", "b)", "b." or "b:" at the start
 
 
 def parse_letter(text):
-    m = LETTER.search(text.strip())
-    return f"({(m.group(1) or m.group(2)).lower()})" if m else None
+    """Addendum A4: only an explicitly stated letter counts. None = unreadable (no letter, or different letters)."""
+    found = {x.lower() for x in PAREN.findall(text)}
+    if not found:
+        m = BARE.search(text.strip())
+        found = {m.group(1).lower()} if m else set()
+    return f"({found.pop()})" if len(found) == 1 else None
 
 
 def main(run_dir):
@@ -26,16 +31,21 @@ def main(run_dir):
             for it in map(json.loads, f.open(encoding="utf-8")):
                 pred = parse_letter(it["answer"])
                 ok = int(pred == it["gold_answer"].strip().lower())
-                acc[(it["condition"], it["seed"])].append(ok)
+                acc[(it["condition"], it["seed"])].append((ok, pred is None))
                 fo.write(json.dumps({"question_id": it["question_id"], "condition": it["condition"], "seed": it["seed"],
-                                     "pred": pred, "correct": ok, "parse_failure": pred is None}) + "\n")
+                                     "pred": pred, "correct": ok,
+                                     "status": "unreadable" if pred is None else "correct" if ok else "incorrect"}) + "\n")
     for k, v in sorted(acc.items()):
-        print(k, f"{sum(v)}/{len(v)}")
+        bad = sum(u for _, u in v)
+        print(k, f"correct {sum(o for o, _ in v)}/{len(v)}, unreadable {bad}")
 
 
 if __name__ == "__main__":
     assert parse_letter("(c)") == "(c)" and parse_letter("b) because") == "(b)" and parse_letter("The answer is (D).") == "(d)"
-    assert parse_letter("none") is None
+    assert parse_letter("I think (b) fits best.") == "(b)" and parse_letter("A good choice is (c).") == "(c)"
+    assert parse_letter("**b**") == "(b)" and parse_letter("b") == "(b)"
+    assert parse_letter("none") is None and parse_letter("A good choice.") is None
+    assert parse_letter("(a) or (b)") is None and parse_letter("(b), because (b) fits") == "(b)"
     if len(sys.argv) > 1:
         main(sys.argv[1])
     else:

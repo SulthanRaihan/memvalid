@@ -13,9 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.judge import load_old_values  # noqa: E402
+from src.judge import load_old_values, load_probe_new_values  # noqa: E402
 
-OUTDATED = load_old_values()  # the value that is WRONG for the question (blank: none, e.g. evolution)
+# the value that is WRONG for the question (blank: none, e.g. evolution); probe ids end in _hist, so the two never collide
+OUTDATED = {**load_old_values(), **load_probe_new_values()}
 judged_f = Path(sys.argv[1])
 run_name = judged_f.parent.name
 runs = {}

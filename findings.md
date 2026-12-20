@@ -104,7 +104,7 @@ The author approved them on 2026-11-17 as **design-v2** (`experiments/design-v2/
 - C-pad keeps the historical wins but has more stale current answers than C, so part of C's current-state gain is the shorter context (the reason C-pad exists).
 - Current-state questions: C 10/12, B6 10/12, B5 about 9/12, NR 12/12 (NR fails evolution).
 - C's 2 failures are unrecoverable label errors: 6a1eabeb (inverted T) and 4d6b87c8 (both evidence turns out-of-period, so the generator hallucinates).
-- Tokens: C 407 vs B5 2013 (−80%).
+- Generator input tokens: C 407 vs B5 2013 (−80%). With labelling (2,406 per question) C uses 2,813 in total, more than B3 (1,783); never report the 80% as a total saving.
 - The prompts were tuned on these 15 items, so the dev numbers are optimistic. **FROZEN 2026-11-17 (addendum A2, tag prompts-v4-frozen).**
 
 ## Blind judge on dev (2026-12-01; experiments/judge-dev/analysis.md)

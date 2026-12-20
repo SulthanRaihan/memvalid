@@ -8,13 +8,13 @@
   - Blind judge on dev v3/v4 (deepseek-v4-pro, non-thinking): `experiments/judge-dev/analysis.md`. Agrees with the keyword scorer except on 10e09553, where the judge is right; NR historical corrected to 0/6
   - Human audit of the judge on dev (author, 112 answers): agreement 111/112 correct and 102/103 stale as first entered, full agreement after one corrected entry slip: `experiments/judge-dev/analysis.md`
   - Inter-annotator agreement on the 100-row sample (author's blind labels vs Nathan): R κ 0.910 (97/100), T 100/100 (10 informative rows): `annotations/adjudication_log.md`
-- **Running:** nothing.
-- **Blocked:**
   - Oracle D: run on Kaggle 2026-12-20 (90 answers). Blind judge: D 15/15 questions, C 13/15; both C errors are wrong T labels: `experiments/oracle-d/analysis.md`
   - Historical probe: 38/38 drafts verified by the author (2026-12-20). Second annotator's check done: 38/38 clear and correct (2026-12-20).
+- **Running:** nothing.
+- **Blocked:** test runs, until FREEZE: `experiments/freeze/checklist.md`
 - **Next:** see "This week's plan" below.
 - **Done when (current milestone M4, dev gold R/T):** 300/300 dev candidates labelled, the second annotator has labelled the 100-row sample, κ for R and T is reported, and disagreements are logged in `annotations/adjudication_log.md`.
-- **Updated:** 2026-12-20 by Claude (agent) for Sulthan Syafiq Raihan.
+- **Updated:** 2026-12-21 by Claude (agent) for Sulthan Syafiq Raihan.
 
 ## This week's plan (week of 2026-11-30)
 Kept small on purpose. Review at the end of the week.
@@ -49,8 +49,16 @@ Kept small on purpose. Review at the end of the week.
 | 3 | agent | Run `manifest.json` in `src/run.py`, logging only (was 7) | done 2026-12-07 (author's OK): one entry per invocation with commit, config, seeds, models, paths, token counts, gold-sheet hash for D. Writer unit-tested; full mock run not possible on this machine (`data/processed/ku_records.jsonl` is not here) |
 | 4 | agent + author | Oracle D on dev with the adjudicated gold (decision 18): agent prepares the run, the generator runs on Kaggle (author) | done 2026-12-20: D 15/15, C 13/15 (judge) |
 
+## This week's plan (week of 2026-12-21), proposed
+| # | Who | Task | State |
+|---|---|---|---|
+| 1 | agent | Fix checklist items 3, 4, 5 (audit sheet, letter parser, DeepSeek switch); judge reads the probe's newer values from the sheet | done 2026-12-21 |
+| 2 | author | Review the test protocol and addendum A4 | done 2026-12-21: both approved, H2 margin stays 10 points |
+| 3 | agent | Analysis script for H1–H3, tested on dev (checklist item 2) | written and checked 2026-12-21; the author reviews before commit |
+| 4 | agent + author | Kaggle notebooks for the test runs, with the PersonaMem format check (checklist item 6) | next week |
+
 ## Proposed decisions (wait for the author)
-P1–P7 are approved (decisions 7–13 in `PROJECT.md`; P4 = addendum A3). Nothing is waiting.
+P1–P7 are approved (decisions 7–13 in `PROJECT.md`; P4 = addendum A3). Decisions A–D of the FREEZE checklist are approved (decisions 20–23). Test protocol and addendum A4 approved 2026-12-21. H2 is decided by the Tango interval (decision 24); calibration in `experiments/test/code_review.md`. Nothing is waiting.
 
 
 Left for a later review: when to create `FREEZE` and start test runs (after the judge is validated on dev and the probe is verified; the proposal plans March 2027).
@@ -65,7 +73,7 @@ Left for a later review: when to create `FREEZE` and start test runs (after the 
 | Dev mini-pilot v4 | SUPERSEDED | 80605fd | prompts v4 | 0 | `data/runs/ku_dev_env_qwen3-8b-v4-mini/` |
 | Dev pilot v4 (15 q × 8 cond) | DONE (exploratory; judge-scored, NR historical corrected) | outputs 80605fd, code 4e9adb2 | prompts v4, Qwen3-8B fp16, TP=2, enforce-eager | 0, 1, 2 | `data/runs/ku_dev_env_qwen3-8b-v4/`, `data/labels/ku_dev_env_v4/` |
 | Judge smoke test (v4-mini, 6 answers) | DONE | protocol e939360, code 3d03e16 | `deepseek-v4-pro`, non-thinking (decision 13), LongMemEval KU prompt + j1 | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4-mini/` |
-| Judge on dev v4 (360) and v3 (120) | DONE (exploratory); human audit pending | protocol e939360, code 3d03e16 | same | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4/`, `data/judged/ku_dev_env_qwen3-8b-v3/`, `experiments/judge-dev/analysis.md` |
+| Judge on dev v4 (360) and v3 (120) | DONE (exploratory); human audit done 2026-12-07 | protocol e939360, code 3d03e16 | same | judge shuffle 0 | `data/judged/ku_dev_env_qwen3-8b-v4/`, `data/judged/ku_dev_env_qwen3-8b-v3/`, `experiments/judge-dev/analysis.md` |
 | Oracle D on dev (C and D) | DONE (diagnostic, judge-scored) | code d094524 | prompts v4, gold of decision 19, Qwen3-8B fp16, TP=2 | 0, 1, 2 | `data/runs/ku_dev_env_qwen3-8b-oracle-d/`, `experiments/oracle-d/` |
 | Test_v2 (B1–B3, B5, B6, C, C-pad, NR) | NOT RUN (locked) | — | — | 0, 1, 2 | — |
 | Historical probe (B5, B6, C, C-noIntent, NR) | NOT RUN (locked) | — | — | 0, 1, 2 | — |

@@ -71,7 +71,7 @@ Qwen3-8B fp16 on Kaggle 2×T4, prompts v4, 15 dev questions × 3 seeds. Scored w
 Early reading:
 - Labels alone still leak stale evidence.
 - Removal (C) is the only label-based condition that answers both historical questions.
-- C uses about 80% fewer generator tokens than B5.
+- C uses about 80% fewer **generator** input tokens than B5. This is not a saving in total: with the labelling calls, C uses 2,813 input tokens per question on dev, against 4,419 for B5 and 1,783 for B3, which needs no labels.
 - A newest-wins heuristic is enough for current-state questions but fails on evolution and historical ones.
 
 The blind judge (deepseek-v4-pro, Dec 2026) confirms these numbers except NR on historical questions, which is **0**: the keyword scorer had read the date "7/22" as the answer 7 ([`experiments/judge-dev/analysis.md`](experiments/judge-dev/analysis.md)).

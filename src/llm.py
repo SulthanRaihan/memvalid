@@ -3,6 +3,8 @@
   vLLM (Colab/Kaggle): LLM_BASE_URL=http://localhost:8000/v1  LLM_API_KEY=EMPTY  LLM_MODEL=Qwen/Qwen3-8B
   OpenRouter:          LLM_PROVIDER=openrouter  LLM_BASE_URL=https://openrouter.ai/api/v1  LLM_API_KEY=<your key>
                        LLM_MODEL=qwen/qwen3-8b   [LLM_OR_PROVIDER=<provider name to pin>]
+  sensitivity run:     LLM_PROVIDER=deepseek  LLM_BASE_URL=https://api.deepseek.com  LLM_API_KEY=<your key>
+                       LLM_MODEL=deepseek-flash   (needs the cached Qwen3-8B labels; see src/run.py get_labels)
   judge (DeepSeek):    [JUDGE_BASE_URL=https://api.deepseek.com]  DEEPSEEK_API_KEY=...  JUDGE_MODEL=deepseek-v4-pro
   local smoke test:    LocalChat("Qwen/Qwen3-0.6B")  (CPU, transformers; debugging only, never results)
 """
@@ -28,6 +30,8 @@ class Chat:
             extra = {"reasoning": {"enabled": False}}
             if os.environ.get("LLM_OR_PROVIDER"):
                 extra["provider"] = {"order": [os.environ["LLM_OR_PROVIDER"]], "allow_fallbacks": False}
+        elif os.environ.get("LLM_PROVIDER") == "deepseek":
+            extra = {"thinking": {"type": "disabled"}}  # thinking is ON by default, as for the judge below
         else:
             extra = {"chat_template_kwargs": {"enable_thinking": False}}  # vLLM
         if not os.environ.get("LLM_BASE_URL") or not os.environ.get("LLM_MODEL"):

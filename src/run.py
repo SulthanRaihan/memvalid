@@ -13,6 +13,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -125,6 +126,8 @@ def get_labels(chat, rec, top20, mode, cache_dir):
         if cached.get("prompt_version") == PROMPT_VERSION:
             return cached
         # stale cache from an older prompt version: relabel (old file overwritten below)
+    if os.environ.get("LLM_PROVIDER") == "deepseek":
+        sys.exit(f"No cached Qwen3-8B labels for {rec['question_id']}: the sensitivity run changes the generator only.")
     by = {m["mid"]: m for m in rec["memories"]}
     cands = [by[mid] for mid in top20]
     intent, labs, trace = label(chat, rec["question"], rec["question_date"], cands, intent=None if mode == "pred" else "current")
