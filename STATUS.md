@@ -54,8 +54,9 @@ Kept small on purpose. Review at the end of the week.
 |---|---|---|---|
 | 1 | agent | Fix checklist items 3, 4, 5 (audit sheet, letter parser, DeepSeek switch); judge reads the probe's newer values from the sheet | done 2026-12-21 |
 | 2 | author | Review the test protocol and addendum A4 | done 2026-12-21: both approved, H2 margin stays 10 points |
-| 3 | agent | Analysis script for H1–H3, tested on dev (checklist item 2) | written and checked 2026-12-21; the author reviews before commit |
-| 4 | agent + author | Kaggle notebooks for the test runs, with the PersonaMem format check (checklist item 6) | next week |
+| 3 | agent | Analysis script for H1–H3, tested on dev (checklist item 2) | done 2026-12-21: reviewed and committed (79243a0) |
+| 4 | agent + author | Kaggle notebooks for the test runs, with the PersonaMem format check (checklist item 6) | built 2026-12-21, tested with a fake model only; the author runs the format check on Kaggle |
+| 5 | author | Tell the supervisor about FREEZE in January (decision 23) | message drafted by the agent 2026-12-21; not sent |
 
 ## Proposed decisions (wait for the author)
 P1–P7 are approved (decisions 7–13 in `PROJECT.md`; P4 = addendum A3). Decisions A–D of the FREEZE checklist are approved (decisions 20–23). Test protocol and addendum A4 approved 2026-12-21. H2 is decided by the Tango interval (decision 24); calibration in `experiments/test/code_review.md`. Nothing is waiting.

@@ -1,6 +1,6 @@
 """Draw a ~30% stratified sample of judged answers for HUMAN audit of the LLM judge.
 
-  python annotations/make_judge_audit.py data/judged/<run_name>/judged_j1.jsonl
+  python annotations/make_judge_audit.py data/judged/<run_name>/judged_j1.jsonl [--all]   # --all: every answer (T4)
 
 The sheet hides the judge's verdict and the condition (to avoid anchoring); the key file keeps them for comparison.
 """
@@ -32,7 +32,7 @@ rng = random.Random(20261116)
 sample = []
 for c, js in sorted(by_cond.items()):
     js = sorted(js, key=lambda j: (j["question_id"], j["seed"]))
-    sample += rng.sample(js, max(1, round(0.3 * len(js))))
+    sample += rng.sample(js, len(js) if "--all" in sys.argv else max(1, round(0.3 * len(js))))
 rng.shuffle(sample)
 
 sheet = ROOT / "annotations" / f"judge_audit_{run_name}.csv"

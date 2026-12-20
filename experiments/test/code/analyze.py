@@ -151,6 +151,18 @@ def h3(runs, label_dir):
                   f"95% CI [{r['ci_low']:+.0f}, {r['ci_high']:+.0f}]")
 
 
+def retention(run, runs, conds):
+    f = ROOT / "data/runs" / run / "evidence_mids.json"  # written by colab/kaggle_checks.py after
+    if not f.exists():
+        return
+    ev = json.loads(f.read_text(encoding="utf-8"))
+    print("\n### Evidence retention (seed 0): the dataset's evidence turns that reach the generator\n")
+    print("| condition | turns kept | questions with every turn | questions with none |\n|---|---|---|---|")
+    for c in conds:
+        kept = {q: len(set(ev[q]) & set(x["evidence_mids"])) for (cc, s, q), x in runs.items() if cc == c and s == 0}
+        print(f"| {c} | {sum(kept.values())}/{sum(len(ev[q]) for q in kept)} | {sum(kept[q] == len(ev[q]) for q in kept)}/{len(kept)} | {sum(k == 0 for k in kept.values())} |")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
@@ -198,6 +210,7 @@ def main():
             for c in conds:
                 v = [x for (cc, s, _), x in judged.items() if cc == c and s == 0 and x["status"] != "unreadable"]
                 print(f"- {c}: {sum(x['correct'] for x in v)}/{len(v)} correct among readable replies")
+    retention(a.run, runs, conds)
     h3(runs, ROOT / "data/labels" / a.labels if a.labels else None)
 
 
